@@ -6,6 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'SISPRAK - Sistem Informasi Praktikum' }}</title>
 
+    <!-- App Favicon & Icon -->
+    <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/logo.jpg') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/logo.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/logo.jpg') }}">
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -14,12 +19,23 @@
                 extend: {
                     colors: {
                         primary: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            200: '#c7d2fe',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
+                            50: '#fffdf0',
+                            100: '#fff9c2',
+                            200: '#fff385',
+                            300: '#ffea47',
+                            400: '#ffdb1a',
+                            500: '#ffcc00',
+                            600: '#e6b800',
+                            700: '#c29b00',
+                            800: '#8a6e00',
+                            900: '#524100',
+                        },
+                        brand: {
+                            DEFAULT: '#ffcc00',
+                            hover: '#e6b800',
+                            active: '#cc9900',
+                            light: '#fffdf0',
+                            dark: '#8a6e00',
                         }
                     },
                     fontFamily: {
@@ -43,6 +59,16 @@
             background-color: #f8fafc;
             color: #0f172a;
         }
+        .btn-brand {
+            background-color: #ffcc00;
+            color: #0f172a;
+            font-weight: 700;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-brand:hover {
+            background-color: #e6b800;
+            box-shadow: 0 2px 8px rgba(255, 204, 0, 0.35);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -56,12 +82,11 @@
             <!-- Brand & Navigasi -->
             <div class="flex items-center space-x-6">
                 <a href="{{ route($currentUser->getDashboardRoute()) }}" class="flex items-center space-x-3 group">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-xs group-hover:bg-indigo-700 transition">
-                        <i class="fa-solid fa-graduation-cap text-base"></i>
-                    </div>
+                    <img src="{{ asset('assets/images/logo.jpg') }}" alt="SISPRAK Logo" class="w-10 h-10 rounded-xl object-contain bg-white border border-[#ffcc00] shadow-xs group-hover:scale-105 transition duration-200 p-0.5">
                     <div>
                         <div class="flex items-center space-x-2">
-                            <span class="font-bold text-lg text-slate-900 tracking-tight">SISPRAK</span>
+                            <span class="font-extrabold text-lg text-slate-900 tracking-tight">SISPRAK</span>
+                            <span class="w-2 h-2 rounded-full bg-[#ffcc00]"></span>
                         </div>
                         <span class="text-[11px] text-slate-500 font-medium">Sistem Informasi Praktikum</span>
                     </div>
@@ -69,7 +94,7 @@
 
                 <nav class="hidden md:flex items-center space-x-2 pl-4 border-l border-slate-200 text-sm font-semibold">
                     <a href="{{ route($currentUser->getDashboardRoute()) }}" 
-                       class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition flex items-center space-x-2">
+                       class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-[#ffcc00]/15 transition flex items-center space-x-2">
                         <i class="fa-solid fa-table-columns text-slate-400"></i>
                         <span>Dashboard</span>
                     </a>
@@ -82,9 +107,9 @@
                 @if ($currentUser->canSwitchRole())
                     @if ($currentUser->getActiveRole() === 'mahasiswa')
                         <a href="{{ route('role.switch.direct', 'asisten_dosen') }}" 
-                           class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 shadow-2xs transition group"
+                           class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#ffcc00]/20 hover:bg-[#ffcc00]/30 text-amber-950 border border-[#ffcc00] shadow-2xs transition group"
                            title="Klik untuk berganti ke Mode Asisten Dosen (Asprak)">
-                            <i class="fa-solid fa-repeat text-amber-600 group-hover:rotate-180 transition-transform duration-300"></i>
+                            <i class="fa-solid fa-repeat text-amber-700 group-hover:rotate-180 transition-transform duration-300"></i>
                             <span class="hidden sm:inline">Mode Asprak</span>
                         </a>
                     @else
@@ -98,7 +123,7 @@
                 @endif
 
                 <div class="flex items-center space-x-3 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs">
+                    <div class="w-7 h-7 rounded-full bg-[#ffcc00]/25 text-slate-900 border border-[#ffcc00]/50 flex items-center justify-center font-bold text-xs">
                         {{ strtoupper(substr($currentUser->nama_lengkap, 0, 1)) }}
                     </div>
                     <div class="text-left hidden sm:block">
@@ -108,17 +133,18 @@
 
                     <!-- Role Badge -->
                     @if ($currentUser->getActiveRole() === 'dosen')
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                            Dosen
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40 flex items-center space-x-1">
+                            <i class="fa-solid fa-user-tie text-[9px] text-amber-700"></i>
+                            <span>Dosen</span>
                         </span>
                     @elseif ($currentUser->getActiveRole() === 'asisten_dosen')
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 flex items-center space-x-1">
-                            <i class="fa-solid fa-chalkboard-user text-[9px]"></i>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 flex items-center space-x-1">
+                            <i class="fa-solid fa-chalkboard-user text-[9px] text-amber-700"></i>
                             <span>Asprak</span>
                         </span>
                     @else
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
-                            <i class="fa-solid fa-graduation-cap text-[9px]"></i>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1">
+                            <i class="fa-solid fa-graduation-cap text-[9px] text-emerald-600"></i>
                             <span>Mahasiswa</span>
                         </span>
                     @endif
@@ -181,13 +207,6 @@
     @yield('content')
 </main>
 
-<!-- Footer -->
-<footer class="bg-white border-t border-slate-200 py-6 mt-auto text-center text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto px-4">
-        <p>&copy; {{ date('Y') }} SISPRAK &bull; Sistem Informasi Praktikum Akademik</p>
-    </div>
-</footer>
-
 <!-- Toast Container & Global Script Helpers -->
 <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
@@ -216,7 +235,7 @@
         toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white flex items-center space-x-2 pointer-events-auto transition duration-200 transform translate-y-2 ${
             type === 'success' ? 'bg-slate-900' : 'bg-rose-600'
         }`;
-        toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-exclamation'}"></i><span>${message}</span>`;
+        toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check text-[#ffcc00]' : 'fa-exclamation'}"></i><span>${message}</span>`;
         container.appendChild(toast);
 
         setTimeout(() => toast.classList.remove('translate-y-2'), 10);

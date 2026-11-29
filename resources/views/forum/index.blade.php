@@ -12,7 +12,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 text-xs font-mono font-bold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="px-2.5 py-0.5 text-xs font-mono font-bold rounded-md bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">
                     {{ $matkul->kode_matkul }}
                 </span>
                 <span class="text-xs text-slate-500 font-semibold">{{ $matkul->sks }} SKS</span>
@@ -47,10 +47,10 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                     <h3 class="text-xs font-bold text-slate-800 flex items-center space-x-2">
-                        <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                        <i class="fa-solid fa-pen-to-square text-amber-600"></i>
                         <span>Publikasikan ke Forum Praktikum</span>
                     </h3>
-                    <button type="button" onclick="toggleCreatePostBox()" id="btnToggleCreatePost" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+                    <button type="button" onclick="toggleCreatePostBox()" id="btnToggleCreatePost" class="text-xs font-bold text-amber-800 hover:text-amber-950 flex items-center space-x-1">
                         <span id="textToggleCreatePost">Buka Form</span>
                         <i id="iconToggleCreatePost" class="fa-solid fa-chevron-down text-[10px]"></i>
                     </button>
@@ -67,19 +67,19 @@
                             <div class="grid grid-cols-3 gap-2">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="tipe_post" value="pengumuman" checked onchange="toggleFormType('pengumuman')" class="peer sr-only">
-                                    <div class="p-2 text-center text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-checked:border-indigo-300 transition">
+                                    <div class="p-2 text-center text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-[#ffcc00]/25 peer-checked:text-slate-950 peer-checked:border-[#ffcc00] transition">
                                         <i class="fa-solid fa-bullhorn mr-1 text-xs"></i> Pengumuman
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="tipe_post" value="materi" onchange="toggleFormType('materi')" class="peer sr-only">
-                                    <div class="p-2 text-center text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-checked:border-indigo-300 transition">
+                                    <div class="p-2 text-center text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-[#ffcc00]/25 peer-checked:text-slate-950 peer-checked:border-[#ffcc00] transition">
                                         <i class="fa-solid fa-book-bookmark mr-1 text-xs"></i> Modul Materi
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="tipe_post" value="tugas" onchange="toggleFormType('tugas')" class="peer sr-only">
-                                    <div class="p-2 text-center text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-checked:border-indigo-300 transition">
+                                    <div class="p-2 text-center text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-[#ffcc00]/25 peer-checked:text-slate-950 peer-checked:border-[#ffcc00] transition">
                                         <i class="fa-solid fa-list-check mr-1 text-xs"></i> Tugas Praktikum
                                     </div>
                                 </label>
@@ -90,33 +90,33 @@
                         <div>
                             <label for="judul" class="block text-xs font-semibold text-slate-700 mb-1">Judul Postingan</label>
                             <input type="text" id="judul" name="judul" required placeholder="Contoh: Modul Pertemuan 1 - Konsep OOP" 
-                                   class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                   class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                         </div>
 
                         <!-- Isi Konten -->
                         <div>
                             <label for="isi" class="block text-xs font-semibold text-slate-700 mb-1">Isi / Petunjuk Praktikum</label>
                             <textarea id="isi" name="isi" rows="3" required placeholder="Tuliskan materi, instruksi tugas, atau pengumuman..." 
-                                      class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                                      class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
                         </div>
 
                         <!-- File Lampiran -->
                         <div id="wrapperFileLampiran">
                             <label for="file_lampiran" class="block text-xs font-semibold text-slate-700 mb-1">Lampiran File / Modul (PDF / ZIP / Dokumen)</label>
                             <input type="file" id="file_lampiran" name="file_lampiran" 
-                                   class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                   class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#ffcc00]/25 file:text-slate-950 hover:file:bg-[#ffcc00]/40 cursor-pointer">
                         </div>
 
                         <!-- Deadline (Hanya Tugas) -->
                         <div id="wrapperDeadline" class="hidden">
                             <label for="deadline" class="block text-xs font-semibold text-slate-700 mb-1">Tenggat Waktu Pengumpulan (Deadline)</label>
                             <input type="datetime-local" id="deadline" name="deadline" 
-                                   class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                   class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                         </div>
 
                         <!-- Submit Button -->
                         <div class="pt-2 flex justify-end">
-                            <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs transition">
+                            <button type="submit" class="px-4 py-2 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-xs font-bold shadow-xs transition border border-[#e6b800]/40">
                                 Terbitkan ke Forum
                             </button>
                         </div>
@@ -140,14 +140,14 @@
                     <!-- Post Header -->
                     <div class="flex items-start justify-between gap-3 mb-3">
                         <div class="flex items-center space-x-3">
-                            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
+                            <div class="w-9 h-9 rounded-full bg-[#ffcc00]/25 text-slate-900 border border-[#ffcc00]/40 flex items-center justify-center font-bold text-xs">
                                 {{ strtoupper(substr($post->author->nama_lengkap ?? 'A', 0, 1)) }}
                             </div>
                             <div>
                                 <div class="flex items-center space-x-2">
                                     <span class="text-xs font-bold text-slate-900">{{ $post->author->nama_lengkap ?? 'Pengguna' }}</span>
                                     @if ($post->author && $post->author->role === 'dosen')
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Dosen</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">Dosen</span>
                                     @elseif ($post->author && $post->author->role === 'asisten_dosen')
                                         <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Asdos</span>
                                     @endif
@@ -163,7 +163,7 @@
                             @elseif ($post->tipe_post === 'materi')
                                 <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Modul</span>
                             @else
-                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Pengumuman</span>
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#ffcc00]/25 text-slate-900 border border-[#ffcc00]/40">Pengumuman</span>
                             @endif
 
                             @if ($user->role === 'dosen' || $user->role === 'asisten_dosen')
@@ -171,7 +171,7 @@
                                     <!-- Edit Post Button -->
                                     <button type="button" 
                                             onclick="openModalEditPost('{{ $post->id_post }}', @js($post->judul), @js($post->isi), '{{ $post->tipe_post }}', '{{ $post->deadline ? date('Y-m-d\TH:i', strtotime($post->deadline)) : '' }}', '{{ $post->file_lampiran ?? '' }}')"
-                                            class="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" 
+                                            class="p-1 text-slate-400 hover:text-amber-800 hover:bg-[#ffcc00]/15 rounded-lg transition" 
                                             title="Edit Postingan">
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     </button>
@@ -247,14 +247,14 @@
 
                                         <!-- Link Review Submissions -->
                                         <a href="{{ route('forum.detail_tugas', $post->id_post) }}" 
-                                           class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center space-x-1.5">
+                                           class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 transition flex items-center space-x-1.5 border border-[#e6b800]/40 shadow-2xs">
                                             <i class="fa-solid fa-list-check text-[10px]"></i>
                                             <span>Koreksi Tugas</span>
                                         </a>
                                     @elseif ($user->role === 'mahasiswa' && (!isset($post->my_submission) || !$post->my_submission))
                                         @if (!$post->is_closed)
                                             <button type="button" onclick="openModalSubmitTugas('{{ $post->id_post }}', @js($post->judul))" 
-                                                    class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center space-x-1.5 shadow-xs">
+                                                    class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 transition flex items-center space-x-1.5 shadow-xs border border-[#e6b800]/40">
                                                 <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
                                                 <span>Kumpulkan Tugas</span>
                                             </button>
@@ -281,7 +281,7 @@
                                                         Terlambat
                                                     </span>
                                                 @else
-                                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-700 border border-blue-200">
+                                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
                                                         Tepat Waktu
                                                     </span>
                                                 @endif
@@ -295,8 +295,8 @@
                                         <!-- File Link Download & Aksi Edit/Hapus -->
                                         <div class="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
                                             <div class="flex items-center space-x-2 min-w-0">
-                                                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                                                    <i class="fa-solid fa-file-lines text-sm"></i>
+                                                <div class="w-8 h-8 rounded-lg bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/30 flex items-center justify-center shrink-0">
+                                                    <i class="fa-solid fa-file-lines text-sm text-amber-700"></i>
                                                 </div>
                                                 <div class="min-w-0">
                                                     <span class="text-xs font-semibold text-slate-800 block truncate">{{ $post->my_submission->file_path }}</span>
@@ -306,7 +306,7 @@
 
                                             <div class="flex items-center space-x-1.5 shrink-0">
                                                 <a href="{{ asset('uploads/tugas/' . $post->my_submission->file_path) }}" target="_blank" download
-                                                   class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition flex items-center space-x-1">
+                                                   class="px-2.5 py-1 text-xs font-bold rounded-lg bg-[#ffcc00]/20 hover:bg-[#ffcc00]/30 text-slate-950 border border-[#ffcc00]/40 transition flex items-center space-x-1">
                                                     <i class="fa-solid fa-download text-[11px]"></i>
                                                     <span>Unduh / Lihat File</span>
                                                 </a>
@@ -316,7 +316,7 @@
                                                             onclick="openModalEditTugas('{{ $post->my_submission->id_pengumpulan }}', @js($post->judul), '{{ $post->my_submission->file_path }}', @js($post->my_submission->catatan_mahasiswa ?? ''), '{{ $matkul->id_matkul }}')"
                                                             class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition flex items-center space-x-1"
                                                             title="Ganti berkas atau perbarui catatan tugas">
-                                                        <i class="fa-solid fa-pen-to-square text-[11px] text-indigo-600"></i>
+                                                        <i class="fa-solid fa-pen-to-square text-[11px] text-amber-700"></i>
                                                         <span>Edit</span>
                                                     </button>
 
@@ -346,31 +346,31 @@
 
                                     <!-- 2. Box Hasil Penilaian & Catatan dari Asisten Dosen (Selalu Tampil Jelas) -->
                                     @if ($post->my_submission->nilai !== null || !empty($post->my_submission->catatan_asprak))
-                                        <div class="p-4 rounded-xl bg-gradient-to-r from-indigo-50/90 to-blue-50/90 border border-indigo-200 shadow-2xs">
-                                            <div class="flex items-center justify-between mb-2 pb-2 border-b border-indigo-100">
+                                        <div class="p-4 rounded-xl bg-gradient-to-r from-amber-50/90 to-yellow-50/90 border border-[#ffcc00] shadow-2xs">
+                                            <div class="flex items-center justify-between mb-2 pb-2 border-b border-amber-200">
                                                 <div class="flex items-center space-x-2">
-                                                    <div class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">
+                                                    <div class="w-6 h-6 rounded-full bg-[#ffcc00] text-slate-950 flex items-center justify-center text-xs font-bold border border-[#e6b800]/50">
                                                         <i class="fa-solid fa-award"></i>
                                                     </div>
-                                                    <span class="text-xs font-bold text-indigo-950">Hasil Penilaian & Evaluasi Asisten Dosen</span>
+                                                    <span class="text-xs font-bold text-slate-950">Hasil Penilaian & Evaluasi Asisten Dosen</span>
                                                 </div>
 
                                                 @if ($post->my_submission->nilai !== null)
-                                                    <div class="flex items-center space-x-1 px-3 py-1 bg-white rounded-lg border border-indigo-200 shadow-2xs">
+                                                    <div class="flex items-center space-x-1 px-3 py-1 bg-white rounded-lg border border-amber-300 shadow-2xs">
                                                         <i class="fa-solid fa-star text-amber-500 text-xs"></i>
-                                                        <span class="text-xs font-extrabold text-indigo-900">Nilai: {{ number_format($post->my_submission->nilai, 1) }} / 100</span>
+                                                        <span class="text-xs font-extrabold text-slate-950">Nilai: {{ number_format($post->my_submission->nilai, 1) }} / 100</span>
                                                     </div>
                                                 @else
-                                                    <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                                                    <span class="text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">
                                                         Belum Diberi Nilai Angka
                                                     </span>
                                                 @endif
                                             </div>
 
                                             @if (!empty($post->my_submission->catatan_asprak))
-                                                <div class="mt-2 p-3 rounded-lg bg-white border border-indigo-100 shadow-2xs">
-                                                    <span class="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block mb-1 flex items-center space-x-1.5">
-                                                        <i class="fa-solid fa-comment-dots text-indigo-500"></i>
+                                                <div class="mt-2 p-3 rounded-lg bg-white border border-amber-200 shadow-2xs">
+                                                    <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block mb-1 flex items-center space-x-1.5">
+                                                        <i class="fa-solid fa-comment-dots text-amber-600"></i>
                                                         <span>Catatan dari Asisten Dosen:</span>
                                                     </span>
                                                     <p class="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-medium bg-slate-50 p-2.5 rounded-md border border-slate-100">
@@ -400,7 +400,7 @@
                                         <div class="flex items-center space-x-2 mb-1">
                                             <span class="font-bold text-slate-900">{{ $kom->user->nama_lengkap ?? 'Pengguna' }}</span>
                                             @if ($kom->user && $kom->user->role === 'dosen')
-                                                <span class="px-1.5 py-0.2 rounded text-[8px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Dosen</span>
+                                                <span class="px-1.5 py-0.2 rounded text-[8px] font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">Dosen</span>
                                             @elseif ($kom->user && $kom->user->role === 'asisten_dosen')
                                                 <span class="px-1.5 py-0.2 rounded text-[8px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Asdos</span>
                                             @endif
@@ -428,8 +428,8 @@
                                 <input type="hidden" name="id_post" value="{{ $post->id_post }}">
                                 <input type="hidden" name="id_matkul" value="{{ $matkul->id_matkul }}">
                                 <input type="text" name="isi_komentar" required placeholder="Tulis komentar atau pertanyaan..." 
-                                       class="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                <button type="submit" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition">
+                                       class="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
+                                <button type="submit" class="px-3.5 py-1.5 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-lg transition border border-[#e6b800]/40">
                                     Kirim
                                 </button>
                             </form>
@@ -505,20 +505,20 @@
             <div>
                 <label for="file_tugas" class="block text-xs font-semibold text-slate-700 mb-1">Unggah Berkas Tugas (ZIP / PDF / RAR, Max 50MB)</label>
                 <input type="file" id="file_tugas" name="file_tugas" required 
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                       class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#ffcc00]/25 file:text-slate-950 hover:file:bg-[#ffcc00]/40 cursor-pointer">
             </div>
 
             <div>
                 <label for="catatan_mahasiswa" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
                 <textarea id="catatan_mahasiswa" name="catatan_mahasiswa" rows="2" placeholder="Catatan untuk Asisten Dosen..." 
-                          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                 <button type="button" onclick="closeModal('modalSubmitTugas')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Kumpulkan Sekarang
                 </button>
             </div>
@@ -532,7 +532,7 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
             <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
-                <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                <i class="fa-solid fa-pen-to-square text-amber-600"></i>
                 <span>Edit Postingan Forum</span>
             </h3>
             <button type="button" onclick="closeModal('modalEditPost')" class="text-slate-400 hover:text-slate-600 p-1">
@@ -543,37 +543,33 @@
         <form id="formEditPost" action="" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PUT')
-
-            <!-- Judul -->
             <div>
                 <label for="edit_judul" class="block text-xs font-semibold text-slate-700 mb-1">Judul Postingan</label>
                 <input type="text" id="edit_judul" name="judul" required 
-                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
             </div>
 
             <!-- Isi Konten -->
             <div>
                 <label for="edit_isi" class="block text-xs font-semibold text-slate-700 mb-1">Isi / Petunjuk Praktikum</label>
                 <textarea id="edit_isi" name="isi" rows="4" required 
-                          class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                          class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
             </div>
 
             <!-- Deadline (khusus tugas) -->
             <div id="wrapperEditDeadline" class="hidden">
                 <label for="edit_deadline" class="block text-xs font-semibold text-slate-700 mb-1">Tenggat Waktu Pengumpulan (Deadline)</label>
                 <input type="datetime-local" id="edit_deadline" name="deadline" 
-                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
             </div>
-
-            <!-- Ganti File Lampiran -->
             <div>
                 <label for="edit_file_lampiran" class="block text-xs font-semibold text-slate-700 mb-1">Ganti File Lampiran (Opsional, Max 20MB)</label>
                 <div id="editCurrentFileInfo" class="text-xs text-slate-500 mb-2 p-2 bg-slate-50 rounded-lg border border-slate-200 hidden">
                     <span class="font-medium text-slate-600">File saat ini: </span>
-                    <span id="editCurrentFileName" class="font-mono text-indigo-600 font-semibold truncate block"></span>
+                    <span id="editCurrentFileName" class="font-mono text-amber-800 font-semibold truncate block"></span>
                 </div>
                 <input type="file" id="edit_file_lampiran" name="file_lampiran" 
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                       class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#ffcc00]/25 file:text-slate-950 hover:file:bg-[#ffcc00]/40 cursor-pointer">
                 <p class="text-[10px] text-slate-400 mt-1">Biarkan kosong jika tidak ingin mengubah file lampiran.</p>
             </div>
 
@@ -581,7 +577,7 @@
                 <button type="button" onclick="closeModal('modalEditPost')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Simpan Perubahan
                 </button>
             </div>
@@ -597,7 +593,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
             <div>
                 <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
-                    <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                    <i class="fa-solid fa-pen-to-square text-amber-600"></i>
                     <span>Edit Tugas</span>
                 </h3>
                 <p id="editTugasJudul" class="text-xs text-slate-500 mt-0.5 font-medium"></p>
@@ -615,28 +611,28 @@
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">File Saat Ini</label>
                 <div class="text-xs text-slate-600 p-2 bg-slate-50 rounded-lg border border-slate-200">
-                    <span id="editTugasCurrentFile" class="font-mono text-indigo-600 font-semibold truncate block"></span>
+                    <span id="editTugasCurrentFile" class="font-mono text-amber-800 font-semibold truncate block"></span>
                 </div>
             </div>
 
             <div>
                 <label for="edit_file_tugas" class="block text-xs font-semibold text-slate-700 mb-1">Ganti Berkas Tugas (Opsional, Max 50MB)</label>
                 <input type="file" id="edit_file_tugas" name="file_tugas"
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                       class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#ffcc00]/25 file:text-slate-950 hover:file:bg-[#ffcc00]/40 cursor-pointer">
                 <p class="text-[10px] text-slate-400 mt-1">Biarkan kosong jika tidak ingin mengganti file.</p>
             </div>
 
             <div>
                 <label for="edit_catatan_mahasiswa" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
                 <textarea id="edit_catatan_mahasiswa" name="catatan_mahasiswa" rows="2" placeholder="Catatan untuk Asisten Dosen..."
-                          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                 <button type="button" onclick="closeModal('modalEditTugas')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Simpan Perubahan
                 </button>
             </div>

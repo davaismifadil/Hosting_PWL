@@ -1,9 +1,8 @@
 @extends('layouts.app', ['title' => 'Penilaian: ' . $matkul->nama_matkul . ' - SISPRAK'])
 
 @section('content')
-<!-- Header Navigasi -->
 <div class="mb-6">
-    <a href="{{ route('asprak.dashboard') }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 mb-2 transition">
+    <a href="{{ route('asprak.dashboard') }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-amber-800 mb-2 transition">
         <i class="fa-solid fa-arrow-left text-[11px]"></i>
         <span>Kembali ke Dashboard Asdos</span>
     </a>
@@ -11,7 +10,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-2 mb-1">
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">
                     {{ $matkul->kode_matkul }}
                 </span>
                 <span class="text-xs text-slate-500">&bull; {{ $matkul->sks }} SKS</span>
@@ -22,7 +21,7 @@
 
         <div class="flex items-center space-x-2">
             <button onclick="openModal('modalBobot')" 
-                    class="px-3.5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition flex items-center space-x-1.5">
+                    class="px-3.5 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition flex items-center space-x-1.5 border border-[#e6b800]/40">
                 <i class="fa-solid fa-sliders"></i>
                 <span>Konfigurasi Bobot</span>
             </button>
@@ -35,7 +34,6 @@
     </div>
 </div>
 
-<!-- Bobot Penilaian Saat Ini -->
 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
         <p class="text-[11px] font-semibold text-slate-500 uppercase">Bobot Komponen Penilaian</p>
@@ -45,19 +43,18 @@
             <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Quiz: {{ $bobot->persentase_quiz }}%</span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">UTS: {{ $bobot->persentase_uts }}%</span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">UAS: {{ $bobot->persentase_uas }}%</span>
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">Total: 100%</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#ffcc00]/25 text-slate-950 font-bold border border-[#ffcc00]/40">Total: 100%</span>
         </div>
     </div>
-    <button onclick="openModal('modalBobot')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 self-start sm:self-auto">
+    <button onclick="openModal('modalBobot')" class="text-xs font-bold text-amber-800 hover:text-amber-950 self-start sm:self-auto">
         Ubah Bobot &rarr;
     </button>
 </div>
 
-<!-- Section: Catatan Supervisi dari Dosen -->
 @if ($supervisiList->isNotEmpty())
 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-6">
     <div class="flex items-center space-x-2 mb-3 pb-2 border-b border-slate-100">
-        <i class="fa-solid fa-clipboard-user text-indigo-600"></i>
+        <i class="fa-solid fa-clipboard-user text-amber-600"></i>
         <h2 class="text-sm font-bold text-slate-900">Catatan Supervisi dari Dosen Pengampu</h2>
     </div>
 
@@ -70,13 +67,13 @@
                         @if ($sup->status === 'selesai')
                             <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Selesai</span>
                         @elseif ($sup->status === 'dibaca')
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Dibaca</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#ffcc00]/25 text-amber-950 border border-[#ffcc00]/40">Dibaca</span>
                         @else
                             <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200">Terkirim</span>
                         @endif
 
                         <button type="button" onclick="openModalTanggapi('{{ $sup->id_supervisi }}', '{{ addslashes($sup->judul) }}', '{{ addslashes($sup->tanggapan_asdos ?? '') }}')"
-                                class="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-slate-100 text-indigo-600 border border-slate-200 rounded-lg transition">
+                                class="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#ffcc00]/15 text-slate-800 border border-slate-200 rounded-lg transition">
                             Tanggapi
                         </button>
                     </div>
@@ -148,7 +145,7 @@
                                     @php
                                         $badgeColor = match(substr($p->huruf_matkul, 0, 1)) {
                                             'A' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'B' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                            'B' => 'bg-[#ffcc00]/20 text-amber-950 border-[#ffcc00]/50',
                                             'C' => 'bg-amber-50 text-amber-800 border-amber-200',
                                             default => 'bg-rose-50 text-rose-700 border-rose-200',
                                         };
@@ -163,7 +160,7 @@
                             <td class="py-3 px-4 text-center">
                                 <button type="button" 
                                         onclick="openModalNilai('{{ $p->id_user }}', '{{ addslashes($p->nama_lengkap) }}', '{{ $p->jumlah_hadir }}', '{{ $p->jumlah_pertemuan }}', '{{ $p->nilai_tugas }}', '{{ $p->nilai_quiz }}', '{{ $p->nilai_uts }}', '{{ $p->nilai_uas }}')"
-                                        class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg transition">
+                                        class="px-2.5 py-1 text-xs font-bold bg-[#ffcc00]/25 hover:bg-[#ffcc00]/40 text-slate-950 border border-[#ffcc00]/50 rounded-lg transition shadow-2xs">
                                     Input Nilai
                                 </button>
                             </td>
@@ -193,41 +190,39 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Absensi (%)</label>
                     <input type="number" step="0.5" min="0" max="100" name="persentase_absensi" id="bobot_absen" value="{{ $bobot->persentase_absensi }}" required oninput="calcBobot()" 
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tugas (%)</label>
                     <input type="number" step="0.5" min="0" max="100" name="persentase_tugas" id="bobot_tugas" value="{{ $bobot->persentase_tugas }}" required oninput="calcBobot()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Quiz (%)</label>
                     <input type="number" step="0.5" min="0" max="100" name="persentase_quiz" id="bobot_quiz" value="{{ $bobot->persentase_quiz }}" required oninput="calcBobot()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">UTS (%)</label>
                     <input type="number" step="0.5" min="0" max="100" name="persentase_uts" id="bobot_uts" value="{{ $bobot->persentase_uts }}" required oninput="calcBobot()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div class="col-span-2">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">UAS (%)</label>
                     <input type="number" step="0.5" min="0" max="100" name="persentase_uas" id="bobot_uas" value="{{ $bobot->persentase_uas }}" required oninput="calcBobot()"
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
             </div>
-
-            <!-- Total Indicator -->
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                 <span class="text-slate-600 font-semibold">Total Bobot:</span>
-                <span id="bobotTotalText" class="font-bold text-indigo-700">100%</span>
+                <span id="bobotTotalText" class="font-bold text-slate-900">100%</span>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                 <button type="button" onclick="closeModal('modalBobot')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" id="btnSubmitBobot" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" id="btnSubmitBobot" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Simpan Bobot
                 </button>
             </div>
@@ -260,12 +255,12 @@
                     <div>
                         <span class="text-[11px] text-slate-500 block mb-1">Jumlah Hadir:</span>
                         <input type="number" min="0" name="jumlah_hadir" id="inputJumlahHadir" required 
-                               class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                               class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-500 block mb-1">Total Pertemuan:</span>
                         <input type="number" min="1" name="jumlah_pertemuan" id="inputTotalPertemuan" required value="16" 
-                               class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                               class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                     </div>
                 </div>
             </div>
@@ -275,22 +270,22 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Rata-rata Tugas (0-100)</label>
                     <input type="number" step="0.1" min="0" max="100" name="nilai_tugas" id="inputNilaiTugas" required 
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Rata-rata Quiz (0-100)</label>
                     <input type="number" step="0.1" min="0" max="100" name="nilai_quiz" id="inputNilaiQuiz" required 
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai UTS (0-100)</label>
                     <input type="number" step="0.1" min="0" max="100" name="nilai_uts" id="inputNilaiUts" required 
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai UAS (0-100)</label>
                     <input type="number" step="0.1" min="0" max="100" name="nilai_uas" id="inputNilaiUas" required 
-                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                           class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
                 </div>
             </div>
 
@@ -298,7 +293,7 @@
                 <button type="button" onclick="closeModal('modalNilai')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Simpan Nilai
                 </button>
             </div>
@@ -325,14 +320,14 @@
                 <p id="tanggapiJudulText" class="text-xs font-bold text-slate-800 mb-2"></p>
                 <label for="inputTanggapan" class="block text-xs font-semibold text-slate-700 mb-1">Tanggapan / Laporan Asdos</label>
                 <textarea name="tanggapan" id="inputTanggapan" rows="3" required placeholder="Tuliskan respon atau konfirmasi tindak lanjut..."
-                          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                          class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                 <button type="button" onclick="closeModal('modalTanggapiSupervisi')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Kirim Tanggapan
                 </button>
             </div>

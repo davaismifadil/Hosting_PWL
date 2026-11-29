@@ -5,8 +5,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <!-- Logo & Header -->
         <div class="text-center mb-6">
-            <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-xs">
-                <i class="fa-solid fa-user-plus text-lg"></i>
+            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-[#ffcc00] p-1 flex items-center justify-center mx-auto mb-3 shadow-xs">
+                <img src="{{ asset('assets/images/logo.jpg') }}" alt="SISPRAK Logo" class="w-full h-full object-contain rounded-xl">
             </div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Daftar Akun Baru</h1>
             <p class="text-xs text-slate-500 mt-1">Lengkapi data berikut untuk bergabung ke SISPRAK</p>
@@ -25,7 +25,7 @@
                     </div>
                     <input type="text" id="nama_lengkap" name="nama_lengkap" required value="{{ old('nama_lengkap') }}" 
                            placeholder="Contoh: Budi Santoso"
-                           class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                           class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] transition">
                 </div>
             </div>
 
@@ -33,12 +33,12 @@
             <div>
                 <label for="role" class="block text-xs font-semibold text-slate-700 mb-1.5">Mendaftar Sebagai (Role)</label>
                 <select id="role" name="role" required onchange="updateRolePlaceholder(this.value)"
-                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition font-medium">
+                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] transition font-medium">
                     <option value="mahasiswa" {{ old('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa / Praktikan</option>
                     <option value="dosen" {{ old('role') === 'dosen' ? 'selected' : '' }}>Dosen Pengampu</option>
                 </select>
                 <p class="text-[10px] text-slate-400 mt-1">
-                    <i class="fa-solid fa-circle-info mr-0.5"></i> Mahasiswa yang ditugaskan menjadi Asisten Dosen dapat beralih ke Mode Asprak setelah memiliki akun.
+                    <i class="fa-solid fa-circle-info mr-0.5 text-amber-600"></i> Mahasiswa yang ditugaskan menjadi Asisten Dosen dapat beralih ke Mode Asprak setelah memiliki akun.
                 </p>
             </div>
 
@@ -51,11 +51,11 @@
                     </div>
                     <input type="text" id="username" name="username" required value="{{ old('username') }}" 
                            placeholder="Masukkan NPM 10 Digit (Contoh: 2301010001)"
-                           class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition font-mono">
+                           class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] transition font-mono">
                 </div>
                 <p id="identifierWarning" class="text-[11px] text-rose-600 font-semibold mt-1 hidden"></p>
                 <p id="identifierHint" class="text-[10px] text-slate-400 mt-1">
-                    <i class="fa-solid fa-circle-info mr-0.5"></i> <span id="hintText">NPM terdiri dari 10 digit angka.</span>
+                    <i class="fa-solid fa-circle-info mr-0.5 text-amber-600"></i> <span id="hintText">NPM terdiri dari 10 digit angka.</span>
                 </p>
                 @error('username')
                     <p class="text-[11px] text-rose-600 font-semibold mt-1 flex items-center space-x-1">
@@ -74,7 +74,7 @@
                     </div>
                     <input type="text" id="prodi" name="prodi" list="prodiSuggestions" value="{{ old('prodi') }}"
                            placeholder="Contoh: S1 Sistem Informasi"
-                           class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                           class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] transition">
                     <datalist id="prodiSuggestions">
                         <option value="S1 Sistem Informasi">
                         <option value="S1 Teknik Informatika">
@@ -88,7 +88,7 @@
                     </datalist>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-1">
-                    <i class="fa-solid fa-circle-info mr-0.5"></i> Pilih dari daftar rekomendasi atau ketik program studi Anda.
+                    <i class="fa-solid fa-circle-info mr-0.5 text-amber-600"></i> Pilih dari daftar rekomendasi atau ketik program studi Anda.
                 </p>
                 @error('prodi')
                     <p class="text-[11px] text-rose-600 font-semibold mt-1 flex items-center space-x-1">
@@ -109,7 +109,7 @@
                         <i class="fa-solid fa-lock text-sm"></i>
                     </div>
                     <input type="password" id="password" name="password" required placeholder="••••••••"
-                           class="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                           class="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] transition">
                     <button type="button" onclick="togglePasswordVisibility('password', 'toggleRegisterEyeIcon')" 
                             class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition focus:outline-none"
                             title="Tampilkan / Sembunyikan Kata Sandi">
@@ -120,7 +120,7 @@
 
             <!-- Submit Button -->
             <button type="submit" 
-                    class="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition flex items-center justify-center space-x-2">
+                    class="w-full mt-2 py-2.5 px-4 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 text-sm font-bold rounded-xl shadow-xs hover:shadow transition flex items-center justify-center space-x-2 border border-[#e6b800]/40">
                 <span>Daftar Akun</span>
                 <i class="fa-solid fa-user-check text-xs"></i>
             </button>
@@ -129,7 +129,7 @@
         <!-- Link ke Login -->
         <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
             Sudah memiliki akun?
-            <a href="{{ route('login') }}" class="font-semibold text-indigo-600 hover:text-indigo-800 ml-1">Masuk Sekarang</a>
+            <a href="{{ route('login') }}" class="font-bold text-amber-700 hover:text-amber-900 ml-1">Masuk Sekarang</a>
         </div>
     </div>
 </div>

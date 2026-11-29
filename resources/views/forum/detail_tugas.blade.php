@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="mb-6">
-    <a href="{{ route('forum.index', $post->id_matkul) }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 mb-2 transition">
+    <a href="{{ route('forum.index', $post->id_matkul) }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-amber-800 mb-2 transition">
         <i class="fa-solid fa-arrow-left text-[11px]"></i>
         <span>Kembali ke Forum Praktikum</span>
     </a>
@@ -10,7 +10,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-2 mb-1">
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">
                     Tugas Praktikum
                 </span>
                 <span class="text-xs text-slate-500">&bull; {{ $post->mataKuliah->nama_matkul }}</span>
@@ -31,6 +31,7 @@
     </div>
 </div>
 
+<!-- Kartu Ringkasan Tugas -->
 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-6 text-xs">
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
@@ -58,6 +59,7 @@
     </div>
 </div>
 
+<!-- Tabel Pengumpulan Tugas -->
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
     <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h3 class="text-sm font-bold text-slate-900">
@@ -65,7 +67,7 @@
         </h3>
         @if ($submissions->isNotEmpty())
             <input type="text" id="searchSubmission" oninput="filterSubmissions()" placeholder="Cari nama atau NPM..." 
-                   class="w-full sm:w-64 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                   class="w-full sm:w-64 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00]">
         @endif
     </div>
 
@@ -102,8 +104,8 @@
                             </td>
                             <td class="py-3 px-4">
                                 <a href="{{ asset('uploads/tugas/' . $s->file_path) }}" download 
-                                   class="inline-flex items-center space-x-1.5 text-indigo-600 hover:text-indigo-800 font-medium">
-                                    <i class="fa-solid fa-file-arrow-down text-xs"></i>
+                                   class="inline-flex items-center space-x-1.5 text-amber-800 hover:text-amber-950 font-semibold">
+                                    <i class="fa-solid fa-file-arrow-down text-xs text-amber-600"></i>
                                     <span>Unduh File</span>
                                 </a>
                             </td>
@@ -113,7 +115,7 @@
                             <td class="py-3 px-4 text-center">
                                 <button type="button" 
                                         onclick="openModalNilaiSubmission('{{ $s->id_pengumpulan }}', '{{ addslashes($s->mahasiswa->nama_lengkap ?? '') }}', '{{ $s->nilai }}', '{{ addslashes($s->catatan_asprak ?? '') }}')"
-                                        class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg transition">
+                                        class="px-2.5 py-1 text-xs font-bold bg-[#ffcc00]/25 hover:bg-[#ffcc00]/40 text-slate-950 border border-[#ffcc00]/50 rounded-lg transition shadow-2xs">
                                     Beri Nilai
                                 </button>
                             </td>
@@ -125,6 +127,7 @@
     @endif
 </div>
 
+<!-- Modal: Beri Nilai Submission -->
 <div id="modalNilaiSubmission" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
@@ -145,20 +148,20 @@
             <div>
                 <label for="gradeScore" class="block text-xs font-semibold text-slate-700 mb-1">Nilai Tugas (0 - 100)</label>
                 <input type="number" step="0.5" min="0" max="100" id="gradeScore" name="nilai" required placeholder="Contoh: 85.5" 
-                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
             </div>
 
             <div>
                 <label for="gradeFeedback" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Evaluasi untuk Mahasiswa (Opsional)</label>
                 <textarea id="gradeFeedback" name="catatan_asprak" rows="3" placeholder="Umpan balik atau perbaikan kode praktikan..." 
-                          class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                          class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                 <button type="button" onclick="closeModal('modalNilaiSubmission')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Simpan Nilai
                 </button>
             </div>

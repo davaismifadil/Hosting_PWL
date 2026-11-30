@@ -3,7 +3,7 @@
 @section('content')
 <!-- Header Navigasi -->
 <div class="mb-6">
-    <a href="{{ route('mahasiswa.dashboard') }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 mb-2 transition">
+    <a href="{{ route('mahasiswa.dashboard') }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-amber-800 mb-2 transition">
         <i class="fa-solid fa-arrow-left text-[11px]"></i>
         <span>Kembali ke Dashboard Mahasiswa</span>
     </a>
@@ -11,7 +11,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-2 mb-1">
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">
                     {{ $matkul->kode_matkul }}
                 </span>
                 <span class="text-xs text-slate-500">&bull; {{ $matkul->sks }} SKS</span>
@@ -21,8 +21,8 @@
         </div>
 
         <a href="{{ route('forum.index', $matkul->id_matkul) }}" 
-           class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl shadow-xs transition flex items-center space-x-1.5 self-start md:self-auto">
-            <i class="fa-solid fa-comments text-slate-400"></i>
+           class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-[#ffcc00]/10 text-slate-700 border border-slate-200 rounded-xl shadow-xs transition flex items-center space-x-1.5 self-start md:self-auto">
+            <i class="fa-solid fa-comments text-amber-600"></i>
             <span>Buka Forum Kelas</span>
         </a>
     </div>
@@ -49,7 +49,7 @@
                     @php
                         $badgeBg = match(substr($nilai->huruf_matkul, 0, 1)) {
                             'A' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                            'B' => 'bg-blue-50 text-blue-700 border-blue-200',
+                            'B' => 'bg-[#ffcc00]/20 text-amber-950 border-[#ffcc00]/50',
                             'C' => 'bg-amber-50 text-amber-800 border-amber-200',
                             default => 'bg-rose-50 text-rose-700 border-rose-200',
                         };
@@ -206,7 +206,7 @@
                 <tr>
                     <td colspan="3" class="py-3.5 px-4">Total Akumulasi Nilai</td>
                     <td class="py-3.5 px-4 text-center">100%</td>
-                    <td class="py-3.5 px-4 text-right text-indigo-700 text-sm">
+                    <td class="py-3.5 px-4 text-right text-slate-950 font-extrabold text-sm">
                         {{ $nilai && $nilai->nilai_akhir_total !== null ? number_format($nilai->nilai_akhir_total, 2) : '0.00' }}
                     </td>
                 </tr>

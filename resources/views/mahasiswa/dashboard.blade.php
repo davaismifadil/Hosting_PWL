@@ -8,31 +8,62 @@
 <!-- Header Dashboard -->
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Selamat Datang, {{ $user->nama_lengkap }}</h1>
-        <p class="text-sm text-slate-500 mt-0.5">Pantau materi, kumpulkan tugas praktikum, dan lihat transparansi nilai akademik Anda.</p>
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#ffcc00]/20 border border-[#ffcc00]/40 text-slate-900 text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#ffcc00]"></span>
+            <span>Dashboard Praktikan</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Selamat Datang, {{ $user->nama_lengkap }}</h1>
+        <p class="text-sm text-slate-500 mt-1">Akses materi praktikum, kumpulkan tugas tepat waktu, dan pantau rekapitulasi nilai akademik Anda.</p>
     </div>
-    <div>
+    <div class="shrink-0">
         <button onclick="openModal('modalJoinKelas')" 
-                class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-xs transition flex items-center space-x-2">
+                class="px-4 py-2.5 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-sm font-bold shadow-xs hover:shadow transition flex items-center space-x-2 border border-[#e6b800]/50">
             <i class="fa-solid fa-plus text-xs"></i>
             <span>Gabung Kelas Praktikum</span>
         </button>
     </div>
 </div>
 
+<!-- Banner Aktivitas & Identitas Aksen Kuning -->
+<div class="mb-6 rounded-2xl bg-gradient-to-r from-amber-50/80 via-white to-white border border-[#ffcc00]/40 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-start sm:items-center space-x-3.5">
+        <div class="w-11 h-11 rounded-xl bg-[#ffcc00] text-slate-950 flex items-center justify-center text-lg font-bold shadow-xs shrink-0 border border-[#e6b800]/60">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+            <div class="flex items-center space-x-2">
+                <h3 class="text-sm font-extrabold text-slate-900">Aktivitas Belajar & Praktikum</h3>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#ffcc00]/25 text-slate-900 border border-[#ffcc00]/40">Semester Aktif</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Klik pada salah satu kotak mata praktikum untuk membuka modul, materi mingguan, diskusi forum, dan submit penugasan.</p>
+        </div>
+    </div>
+    <div class="flex items-center space-x-3 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 text-xs">
+        <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 flex items-center space-x-1.5 shadow-2xs">
+            <i class="fa-solid fa-book-bookmark text-amber-600"></i>
+            <span>{{ $totalMatkul }} Praktikum Diikuti</span>
+        </span>
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold text-emerald-800 flex items-center space-x-1.5 shadow-2xs">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span>Status Aktif</span>
+        </span>
+    </div>
+</div>
+
 <!-- Kartu Ringkasan Metrik (2 Kolom) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between hover:border-[#ffcc00]/50 transition">
         <div>
             <p class="text-xs font-semibold text-slate-500">Praktikum yang Diikuti</p>
-            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $totalMatkul }} Kelas</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $totalMatkul }} Kelas</p>
+            <span class="text-[11px] text-slate-400">Terdaftar resmi semester ini</span>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+        <div class="w-11 h-11 rounded-xl bg-[#ffcc00]/20 text-slate-900 flex items-center justify-center text-lg border border-[#ffcc00]/40">
             <i class="fa-solid fa-graduation-cap"></i>
         </div>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between hover:border-emerald-300 transition">
         <div>
             <p class="text-xs font-semibold text-slate-500">Status Akademik</p>
             <p class="text-sm font-bold text-emerald-600 mt-1 flex items-center space-x-1.5">
@@ -41,7 +72,7 @@
             </p>
             <p class="text-[11px] text-slate-400 font-mono mt-0.5">NPM: {{ $user->username }}</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg border border-emerald-200">
             <i class="fa-solid fa-id-card"></i>
         </div>
     </div>
@@ -50,54 +81,91 @@
 <!-- Daftar Kelas Praktikum Mahasiswa -->
 <div>
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-slate-900">Kelas Praktikum Saya</h2>
-        <span class="text-xs text-slate-500">{{ $totalMatkul }} kelas terdaftar</span>
+        <div>
+            <h2 class="text-lg font-bold text-slate-900">Kelas Praktikum Saya</h2>
+            <p class="text-xs text-slate-500">Klik pada kotak kelas untuk langsung masuk ke forum materi dan penugasan.</p>
+        </div>
+        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">{{ $totalMatkul }} kelas terdaftar</span>
     </div>
 
     @if ($matkulList->isEmpty())
         <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <div class="w-12 h-12 rounded-xl bg-[#ffcc00]/20 text-slate-900 flex items-center justify-center mx-auto mb-3 border border-[#ffcc00]/40">
                 <i class="fa-solid fa-book-open text-xl"></i>
             </div>
             <h3 class="text-sm font-semibold text-slate-800">Belum Ada Praktikum</h3>
             <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Anda belum bergabung ke kelas praktikum manapun. Minta Kode Gabung ke Dosen Pengampu lalu klik tombol di bawah.</p>
-            <button onclick="openModal('modalJoinKelas')" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition">
+            <button onclick="openModal('modalJoinKelas')" class="mt-4 px-4 py-2 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-xs font-bold transition border border-[#e6b800]/40">
                 + Gabung Kelas Praktikum
             </button>
         </div>
     @else
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach ($matkulList as $matkul)
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+                <div onclick="window.location='{{ route('forum.index', $matkul->id_matkul) }}'" 
+                     class="bg-white rounded-2xl border border-slate-200 hover:border-[#ffcc00] hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-200 p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                    
+                    <!-- Aksen Garis Kuning Atas Card -->
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#ffcc00] via-[#e6b800] to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+
                     <div>
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                                {{ $matkul->kode_matkul }}
-                            </span>
-                            <span class="text-xs text-slate-500 font-semibold bg-slate-100 px-2 py-0.5 rounded">
-                                {{ $matkul->sks }} SKS
+                        <!-- Header Card: Kode Praktikum sebagai Badge & SKS -->
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#ffcc00]/25 text-slate-950 border border-[#ffcc00]/60 tracking-wider shadow-2xs">
+                                    {{ $matkul->kode_matkul }}
+                                </span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200/80">
+                                    {{ $matkul->sks }} SKS
+                                </span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-400 group-hover:text-amber-800 flex items-center space-x-1 transition">
+                                <span>Forum</span>
+                                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
                             </span>
                         </div>
 
-                        <h3 class="text-base font-bold text-slate-900 leading-snug">{{ $matkul->nama_matkul }}</h3>
-                        <p class="text-xs text-slate-500 mt-1">Dosen: <strong class="text-slate-700">{{ $matkul->dosen->nama_lengkap ?? 'Dosen' }}</strong></p>
+                        <!-- Nama Mata Praktikum Lebih Dominan -->
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-snug group-hover:text-amber-800 transition tracking-tight">
+                            {{ $matkul->nama_matkul }}
+                        </h3>
 
-                        <div class="mt-3 text-xs text-slate-500 flex items-center space-x-1.5">
-                            <i class="fa-solid fa-users text-slate-400"></i>
-                            <span>{{ $matkul->total_praktikan }} Mahasiswa Praktikan</span>
+                        @if (!empty($matkul->deskripsi))
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{{ $matkul->deskripsi }}</p>
+                        @endif
+
+                        <!-- Informasi Terstruktur: Dosen & Jumlah Mahasiswa -->
+                        <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                            <!-- Info Dosen Pengampu -->
+                            <div class="flex items-center space-x-2.5 text-xs">
+                                <div class="w-6 h-6 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-center shrink-0 text-[11px]">
+                                    <i class="fa-solid fa-chalkboard-user"></i>
+                                </div>
+                                <div class="truncate">
+                                    <span class="text-[10px] text-slate-400 block font-medium leading-none">Dosen Pengampu</span>
+                                    <span class="font-semibold text-slate-800 leading-snug truncate">{{ $matkul->dosen->nama_lengkap ?? 'Dosen Pengampu' }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Info Mahasiswa Praktikan -->
+                            <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                                <span class="flex items-center space-x-2">
+                                    <i class="fa-solid fa-users text-amber-600 text-xs"></i>
+                                    <span class="font-medium text-slate-700"><strong class="font-bold text-slate-900">{{ $matkul->total_praktikan }}</strong> Mahasiswa Praktikan</span>
+                                </span>
+                                <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                    Terdaftar
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="mt-5 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2">
+                    <!-- Tombol Lihat Nilai Praktikum -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-100" onclick="event.stopPropagation()">
                         <a href="{{ route('mahasiswa.nilai', $matkul->id_matkul) }}" 
-                           class="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold text-center transition flex items-center justify-center space-x-1.5">
-                            <i class="fa-solid fa-square-poll-vertical text-[11px]"></i>
-                            <span>Lihat Nilai</span>
-                        </a>
-                        <a href="{{ route('forum.index', $matkul->id_matkul) }}" 
-                           class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold text-center transition flex items-center justify-center space-x-1.5">
-                            <i class="fa-solid fa-comments text-[11px]"></i>
-                            <span>Forum</span>
+                           class="w-full py-2.5 px-4 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-xs font-bold text-center transition flex items-center justify-center space-x-2 border border-[#e6b800]/50 shadow-2xs hover:shadow-xs">
+                            <i class="fa-solid fa-chart-simple text-[12px]"></i>
+                            <span>Lihat Nilai Praktikum</span>
                         </a>
                     </div>
                 </div>
@@ -122,7 +190,7 @@
             <div>
                 <label for="kode_gabung" class="block text-xs font-semibold text-slate-700 mb-1">Kode Gabung Praktikum</label>
                 <input type="text" id="kode_gabung" name="kode_gabung" required placeholder="Contoh: PRAK-PBO-01" 
-                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none uppercase font-mono">
+                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none uppercase font-mono">
                 <p class="text-[11px] text-slate-500 mt-1">Masukkan kode kelas praktikum yang diberikan oleh Dosen Pengampu.</p>
             </div>
 
@@ -130,7 +198,7 @@
                 <button type="button" onclick="closeModal('modalJoinKelas')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Gabung Kelas
                 </button>
             </div>

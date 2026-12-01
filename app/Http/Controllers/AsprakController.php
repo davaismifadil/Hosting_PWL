@@ -19,6 +19,9 @@ class AsprakController extends Controller
         $this->nilaiService = $nilaiService;
     }
 
+    /**
+     * Tampilan utama dashboard asisten dosen: kelas binaan & permohonan pending.
+     */
     public function index()
     {
         $user = Auth::user();
@@ -40,6 +43,9 @@ class AsprakController extends Controller
         return view('asprak.dashboard', compact('user', 'matkulList', 'pendingRequests'));
     }
 
+    /**
+     * Mengajukan diri untuk menjadi asisten dosen di suatu kelas praktikum.
+     */
     public function gabungPraktikum(Request $request)
     {
         $request->validate([
@@ -80,10 +86,14 @@ class AsprakController extends Controller
         return back()->with('success', "Permohonan menjadi asisten kelas '{$matkul->nama_matkul}' berhasil dikirimkan ke Dosen Pengampu.");
     }
 
+    /**
+     * Lembar kerja penilaian praktikum: kelola bobot, rekap nilai mahasiswa, dan supervisi.
+     */
     public function penilaian(int $idMatkul)
     {
         $user = Auth::user();
 
+        // Validasi hak akses asdos pada kelas ini
         $isAsdos = AsistenMatkul::where('id_matkul', $idMatkul)
             ->where('id_asisten', $user->id_user)
             ->where('status', 'approved')
@@ -105,6 +115,9 @@ class AsprakController extends Controller
         return view('asprak.penilaian', compact('matkul', 'bobot', 'pesertaList', 'supervisiList'));
     }
 
+    /**
+     * Memperbarui konfigurasi bobot persentase penilaian praktikum.
+     */
     public function updateBobot(Request $request)
     {
         $request->validate([
@@ -146,6 +159,9 @@ class AsprakController extends Controller
         return back()->with('success', 'Persentase bobot nilai berhasil diperbarui.');
     }
 
+    /**
+     * Menyimpan nilai komponen mahasiswa dan mengalkulasi nilai akhir otomatis.
+     */
     public function simpanNilai(Request $request)
     {
         $request->validate([
@@ -177,6 +193,10 @@ class AsprakController extends Controller
             return back()->with('error', 'Gagal menyimpan nilai: '.$e->getMessage());
         }
     }
+
+    /**
+     * Asdos memberikan respon atas catatan supervisi yang diberikan dosen.
+     */
     public function tanggapiSupervisi(Request $request)
     {
         $request->validate([

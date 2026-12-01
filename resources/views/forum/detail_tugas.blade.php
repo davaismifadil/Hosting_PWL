@@ -1,6 +1,7 @@
 @extends('layouts.app', ['title' => 'Koreksi Tugas: ' . $post->judul . ' - SISPRAK'])
 
 @section('content')
+<!-- Navigasi & Header -->
 <div class="mb-6">
     <a href="{{ route('forum.index', $post->id_matkul) }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-amber-800 mb-2 transition">
         <i class="fa-solid fa-arrow-left text-[11px]"></i>

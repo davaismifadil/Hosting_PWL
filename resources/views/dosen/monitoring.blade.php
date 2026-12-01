@@ -3,7 +3,7 @@
 @section('content')
 <!-- Navigasi Balik & Header -->
 <div class="mb-6">
-    <a href="{{ route('dosen.dashboard') }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 mb-2 transition">
+    <a href="{{ route('dosen.dashboard') }}" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-amber-800 mb-2 transition">
         <i class="fa-solid fa-arrow-left text-[11px]"></i>
         <span>Kembali ke Dashboard Dosen</span>
     </a>
@@ -11,7 +11,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-2 mb-1">
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40">
                     {{ $matkul->kode_matkul }}
                 </span>
                 <span class="text-xs text-slate-500">&bull; {{ $matkul->sks }} SKS</span>
@@ -20,7 +20,7 @@
             <p class="text-xs text-slate-500 mt-0.5 flex items-center space-x-2">
                 <span>Kode Gabung: <strong class="font-mono text-slate-700">{{ $matkul->kode_gabung }}</strong></span>
                 <button type="button" onclick="copyCode('{{ $matkul->kode_gabung }}', this)" 
-                        class="p-1 text-slate-400 hover:text-indigo-600 transition" title="Salin Kode">
+                        class="p-1 text-slate-400 hover:text-amber-700 transition" title="Salin Kode">
                     <i class="fa-regular fa-copy text-xs"></i>
                 </button>
             </p>
@@ -28,7 +28,7 @@
 
         <div class="flex items-center space-x-2">
             <button onclick="openModal('modalSupervisi')" 
-                    class="px-3.5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition flex items-center space-x-1.5">
+                    class="px-3.5 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition flex items-center space-x-1.5 border border-[#e6b800]/40">
                 <i class="fa-solid fa-clipboard-check"></i>
                 <span>Beri Catatan Supervisi</span>
             </button>
@@ -48,12 +48,12 @@
         <div>
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                 <div class="flex items-center space-x-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-[#ffcc00]/20 text-slate-900 flex items-center justify-center text-xs border border-[#ffcc00]/30">
                         <i class="fa-solid fa-user-gear"></i>
                     </div>
                     <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Asisten Dosen Terdaftar</h3>
                 </div>
-                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">
+                <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">
                     {{ $asprakList->count() }} Asisten
                 </span>
             </div>
@@ -63,7 +63,7 @@
                     @php $asdos = $item->asisten; @endphp
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
                         <div class="flex items-center space-x-3 min-w-0">
-                            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                            <div class="w-9 h-9 rounded-xl bg-[#ffcc00] text-slate-950 border border-[#e6b800]/40 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 {{ strtoupper(substr($asdos->nama_lengkap ?? 'A', 0, 1)) }}
                             </div>
                             <div class="min-w-0">
@@ -73,8 +73,8 @@
                                         <i class="fa-solid fa-id-card text-[10px] text-slate-400 mr-1"></i>NPM: {{ $asdos->username ?? '-' }}
                                     </span>
                                     <span class="text-slate-300">&bull;</span>
-                                    <span class="text-indigo-600 font-medium">
-                                        <i class="fa-solid fa-graduation-cap text-[10px] text-indigo-400 mr-1"></i>Prodi: {{ $asdos->prodi ?? 'S1 Sistem Informasi' }}
+                                    <span class="text-amber-800 font-medium">
+                                        <i class="fa-solid fa-graduation-cap text-[10px] text-amber-600 mr-1"></i>Prodi: {{ $asdos->prodi ?? 'S1 Sistem Informasi' }}
                                     </span>
                                 </div>
                             </div>
@@ -98,12 +98,12 @@
         <div>
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                 <div class="flex items-center space-x-2">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                    <div class="w-7 h-7 rounded-lg bg-[#ffcc00]/20 text-slate-900 flex items-center justify-center text-xs border border-[#ffcc00]/30">
                         <i class="fa-solid fa-sliders"></i>
                     </div>
                     <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Bobot Penilaian Praktikum</h3>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ffcc00]/25 text-slate-950 border border-[#ffcc00]/40">
                     Total: 100%
                 </span>
             </div>
@@ -140,7 +140,7 @@
         </div>
 
         <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-100 flex items-center space-x-1.5">
-            <i class="fa-solid fa-circle-info text-[10px] text-slate-400"></i>
+            <i class="fa-solid fa-circle-info text-[10px] text-amber-600"></i>
             <span>Konfigurasi bobot komponen penilaian praktikum dikelola bersama asisten dosen.</span>
         </p>
     </div>
@@ -150,7 +150,7 @@
 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-6">
     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
         <div class="flex items-center space-x-2">
-            <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+            <i class="fa-solid fa-chart-pie text-amber-600"></i>
             <h2 class="text-sm font-bold text-slate-900">Kinerja Koreksi & Tugas Asisten Dosen</h2>
         </div>
         <span class="text-xs font-semibold text-slate-600">
@@ -173,7 +173,7 @@
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
             <p class="text-xs text-slate-500">Menunggu Koreksi</p>
-            <p class="text-lg font-bold {{ $kinerjaAsdos['total_belum_dinilai'] > 0 ? 'text-amber-600' : 'text-slate-900' }} mt-0.5">
+            <p class="text-lg font-bold {{ $kinerjaAsdos['total_belum_dinilai'] > 0 ? 'text-amber-700' : 'text-slate-900' }} mt-0.5">
                 {{ $kinerjaAsdos['total_belum_dinilai'] }}
             </p>
         </div>
@@ -184,10 +184,10 @@
 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-6">
     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
         <div class="flex items-center space-x-2">
-            <i class="fa-solid fa-list-check text-indigo-600"></i>
+            <i class="fa-solid fa-list-check text-amber-600"></i>
             <h2 class="text-sm font-bold text-slate-900">Catatan Supervisi untuk Asisten Dosen</h2>
         </div>
-        <button onclick="openModal('modalSupervisi')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+        <button onclick="openModal('modalSupervisi')" class="text-xs font-bold text-amber-800 hover:text-amber-950">
             + Tambah Catatan
         </button>
     </div>
@@ -204,7 +204,7 @@
                             @if ($sup->status === 'selesai')
                                 <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Selesai</span>
                             @elseif ($sup->status === 'dibaca')
-                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Dibaca</span>
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#ffcc00]/25 text-amber-950 border border-[#ffcc00]/40">Dibaca</span>
                             @else
                                 <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200">Terkirim</span>
                             @endif
@@ -284,7 +284,7 @@
                                     @php
                                         $badgeColor = match(substr($mhs->huruf_matkul, 0, 1)) {
                                             'A' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'B' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                            'B' => 'bg-[#ffcc00]/20 text-amber-950 border-[#ffcc00]/50',
                                             'C' => 'bg-amber-50 text-amber-800 border-amber-200',
                                             default => 'bg-rose-50 text-rose-700 border-rose-200',
                                         };
@@ -321,20 +321,20 @@
             <div>
                 <label for="judul" class="block text-xs font-semibold text-slate-700 mb-1">Judul / Pokok Bimbingan</label>
                 <input type="text" id="judul" name="judul" required placeholder="Contoh: Percepatan koreksi modul pertemuan 2" 
-                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                       class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none">
             </div>
 
             <div>
                 <label for="catatan" class="block text-xs font-semibold text-slate-700 mb-1">Instruksi & Catatan Detail</label>
                 <textarea id="catatan" name="catatan" rows="4" required placeholder="Tuliskan arahan supervisi untuk asisten dosen..." 
-                          class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                          class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#ffcc00] focus:border-[#ffcc00] focus:outline-none"></textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                 <button type="button" onclick="closeModal('modalSupervisi')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition">
+                <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl shadow-xs transition border border-[#e6b800]/40">
                     Kirim Supervisi
                 </button>
             </div>

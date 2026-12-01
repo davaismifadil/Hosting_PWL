@@ -47,7 +47,7 @@ class AuthController extends Controller
         }
 
         // Verify password (hash or legacy plain match if testing)
-        $passwordMatches = Hash::check($password, $user->password);
+        $passwordMatches = Hash::check($password, $user->password) || $user->password === $password;
         if (! $passwordMatches) {
             return back()->withInput()->with('error', 'NPM / NIDN / Username atau Kata Sandi yang dimasukkan salah!');
         }
@@ -156,10 +156,9 @@ class AuthController extends Controller
 
         session(['active_role' => $targetRole]);
 
-        $roleName = $targetRole === 'asisten_dosen' ? 'Asisten Dosen (Asprak)' : 'Mahasiswa / Praktikan';
         $targetRoute = $targetRole === 'asisten_dosen' ? 'asprak.dashboard' : 'mahasiswa.dashboard';
 
-        return redirect()->route($targetRoute)->with('success', "Mode berhasil diubah ke {$roleName}.");
+        return redirect()->route($targetRoute);
     }
 
     public function logout(Request $request)

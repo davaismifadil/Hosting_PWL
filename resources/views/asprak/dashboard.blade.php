@@ -141,9 +141,11 @@
                 <div onclick="window.location='{{ route('forum.index', $matkul->id_matkul) }}'" 
                      class="bg-white rounded-2xl border border-slate-200 hover:border-[#ffcc00] hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-200 p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
                     
+                    <!-- Aksen Garis Kuning Atas Card -->
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#ffcc00] via-[#e6b800] to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
 
                     <div>
+                        <!-- Header Card: Kode Praktikum sebagai Badge & SKS -->
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <div class="flex items-center space-x-2">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#ffcc00]/25 text-slate-950 border border-[#ffcc00]/60 tracking-wider shadow-2xs">
@@ -170,6 +172,7 @@
 
                         <!-- Informasi Terstruktur: Dosen & Jumlah Mahasiswa -->
                         <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                            <!-- Info Dosen Pengampu -->
                             <div class="flex items-center space-x-2.5 text-xs">
                                 <div class="w-6 h-6 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-center shrink-0 text-[11px]">
                                     <i class="fa-solid fa-chalkboard-user"></i>
@@ -180,6 +183,7 @@
                                 </div>
                             </div>
 
+                            <!-- Info Jumlah Mahasiswa Praktikan -->
                             <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
                                 <span class="flex items-center space-x-2">
                                     <i class="fa-solid fa-users text-amber-600 text-xs"></i>
@@ -190,6 +194,7 @@
                                 </span>
                             </div>
 
+                            <!-- Kode Gabung Box -->
                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs" onclick="event.stopPropagation()">
                                 <div>
                                     <span class="text-[10px] font-semibold text-slate-400 block">Kode Gabung Praktikan:</span>
@@ -203,7 +208,8 @@
                             </div>
                         </div>
                     </div>
-                    
+
+                    <!-- Tombol Kelola Penilaian -->
                     <div class="mt-4 pt-3.5 border-t border-slate-100" onclick="event.stopPropagation()">
                         <a href="{{ route('asprak.penilaian', $matkul->id_matkul) }}" 
                            class="w-full py-2.5 px-4 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-xs font-bold text-center transition flex items-center justify-center space-x-2 border border-[#e6b800]/50 shadow-2xs hover:shadow-xs">

@@ -1,7 +1,5 @@
- {
+{
     "version": 2,
-    "buildCommand": "composer install --no-dev && npm run build",
-    "installCommand": "composer install --no-dev && npm install",
     "outputDirectory": "public",
     "functions": {
       "api/index.php": {

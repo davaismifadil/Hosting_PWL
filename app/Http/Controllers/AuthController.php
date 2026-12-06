@@ -43,13 +43,13 @@ class AuthController extends Controller
         $user = User::where('username', $username)->orWhere('username', $alias)->first();
 
         if (! $user) {
-            return back()->withInput()->with('error', 'NPM / NIDN / Username atau Kata Sandi yang dimasukkan salah!');
+            return back()->withInput()->with('error', 'NPM / NIDN atau Kata Sandi yang dimasukkan salah!');
         }
 
         // Verify password (hash or legacy plain match if testing)
         $passwordMatches = Hash::check($password, $user->password) || $user->password === $password;
         if (! $passwordMatches) {
-            return back()->withInput()->with('error', 'NPM / NIDN / Username atau Kata Sandi yang dimasukkan salah!');
+            return back()->withInput()->with('error', 'NPM / NIDN atau Kata Sandi yang dimasukkan salah!');
         }
 
         Auth::login($user);

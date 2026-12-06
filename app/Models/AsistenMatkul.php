@@ -7,9 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class AsistenMatkul extends Model
 {
     protected $table = 'asisten_matkul';
-
     protected $primaryKey = 'id_asisten_matkul';
-
     public $timestamps = false;
 
     protected $fillable = [

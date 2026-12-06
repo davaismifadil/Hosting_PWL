@@ -104,7 +104,7 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4">
-                                <a href="{{ asset('uploads/tugas/' . $s->file_path) }}" download 
+                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($s->file_path) }}" download
                                    class="inline-flex items-center space-x-1.5 text-amber-800 hover:text-amber-950 font-semibold">
                                     <i class="fa-solid fa-file-arrow-down text-xs text-amber-600"></i>
                                     <span>Unduh File</span>

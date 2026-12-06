@@ -199,7 +199,7 @@
                     <!-- File Lampiran -->
                     @if ($post->file_lampiran)
                         <div class="mt-3">
-                            <a href="{{ asset('uploads/modul/' . $post->file_lampiran) }}" target="_blank" download 
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($post->file_lampiran) }}" target="_blank" download
                                class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition">
                                 <i class="fa-solid fa-paperclip text-slate-400"></i>
                                 <span class="truncate max-w-xs">{{ $post->file_lampiran }}</span>
@@ -305,7 +305,7 @@
                                             </div>
 
                                             <div class="flex items-center space-x-1.5 shrink-0">
-                                                <a href="{{ asset('uploads/tugas/' . $post->my_submission->file_path) }}" target="_blank" download
+                                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('supabase')->url($post->my_submission->file_path) }}" target="_blank" download
                                                    class="px-2.5 py-1 text-xs font-bold rounded-lg bg-[#ffcc00]/20 hover:bg-[#ffcc00]/30 text-slate-950 border border-[#ffcc00]/40 transition flex items-center space-x-1">
                                                     <i class="fa-solid fa-download text-[11px]"></i>
                                                     <span>Unduh / Lihat File</span>

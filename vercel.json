@@ -1,6 +1,5 @@
-{
+ {
     "version": 2,
-    "framework": "laravel",
     "buildCommand": "COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev && npm run build",
     "installCommand": "COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev && npm install",
     "outputDirectory": "public",

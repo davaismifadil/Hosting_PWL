@@ -13,7 +13,9 @@ class AuthTest extends TestCase
         $response->assertStatus(200);
         $response->assertDontSee('Masuk Sebagai:');
         $response->assertDontSee('1-Click Demo Akun:');
-        $response->assertSee('NPM / NIDN / Username');
+        $response->assertSee('NPM / NIDN');
+        $response->assertSee('Masukkan NPM atau NIDN');
+        $response->assertDontSee('Username');
     }
 
     public function test_dosen_can_login_without_specifying_role(): void

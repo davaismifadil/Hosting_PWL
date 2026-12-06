@@ -1,7 +1,7 @@
  {
     "version": 2,
-    "buildCommand": "COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev && npm run build",
-    "installCommand": "COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev && npm install",
+    "buildCommand": "composer install --no-dev && npm run build",
+    "installCommand": "composer install --no-dev && npm install",
     "outputDirectory": "public",
     "functions": {
       "api/index.php": {
@@ -27,6 +27,7 @@
       "VIEW_COMPILED_PATH": "/tmp/views",
       "CACHE_STORE": "array",
       "SESSION_DRIVER": "cookie",
-      "LOG_CHANNEL": "stderr"
+      "LOG_CHANNEL": "stderr",
+      "COMPOSER_MEMORY_LIMIT": "-1"
     }
   }

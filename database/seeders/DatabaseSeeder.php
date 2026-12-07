@@ -310,6 +310,13 @@ class DatabaseSeeder extends Seeder
             foreach ($sequences as [$table, $col, $seq]) {
                 DB::statement("SELECT setval('{$seq}', COALESCE((SELECT MAX({$col}) FROM {$table}), 1))");
             }
+            foreach ($sequences as [$table, $col, $seq]) {
+                DB::statement("SELECT setval('{$seq}', COALESCE((SELECT MAX({$col}) FROM {$table}), 1))");
+            }
+
+            $this->call(SuperAdminSeeder::class);
+
+            // 11. Seed akun Super Admin (dijalankan terakhir agar sequence ID sudah sinkron)
         }
     }
 }

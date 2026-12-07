@@ -17,6 +17,10 @@ class ForumController extends Controller
         $user = Auth::user();
         $matkul = MataKuliah::with('dosen')->findOrFail($idMatkul);
 
+        if ($blocked = $this->rejectIfMatkulExpired($matkul)) {
+            return $blocked;
+        }
+
         $posts = ForumPostingan::where('id_matkul', $idMatkul)
             ->with(['author', 'komentar.user'])
             ->orderBy('created_at', 'desc')
@@ -51,6 +55,11 @@ class ForumController extends Controller
             'file_lampiran' => 'nullable|file|max:20480', // max 20MB
             'deadline' => 'nullable|date',
         ]);
+
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul)) {
+            return $blocked;
+        }
 
         $fileName = null;
         if ($request->hasFile('file_lampiran')) {
@@ -92,6 +101,10 @@ class ForumController extends Controller
         }
 
         $post = ForumPostingan::with('mataKuliah')->findOrFail($idPost);
+
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
 
         if ($user->role === 'dosen' && $post->mataKuliah->id_dosen !== $user->id_user) {
             return back()->with('error', 'Anda tidak memiliki hak akses mengedit postingan di kelas ini!');
@@ -146,6 +159,10 @@ class ForumController extends Controller
 
         $post = ForumPostingan::with(['mataKuliah', 'pengumpulan'])->findOrFail($idPost);
 
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+
         if ($user->role === 'dosen' && $post->mataKuliah->id_dosen !== $user->id_user) {
             return back()->with('error', 'Anda tidak memiliki hak akses menghapus postingan di kelas ini!');
         }
@@ -185,6 +202,11 @@ class ForumController extends Controller
             'isi_komentar' => 'required|string',
         ]);
 
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+
         $user = Auth::user();
 
         ForumKomentar::create([
@@ -201,6 +223,10 @@ class ForumController extends Controller
     {
         $user = Auth::user();
         $komentar = ForumKomentar::with('postingan.mataKuliah')->findOrFail($idKomentar);
+
+        if ($blocked = $this->rejectIfMatkulExpired($komentar->postingan?->mataKuliah)) {
+            return $blocked;
+        }
 
         $isAuthor = $komentar->id_user === $user->id_user;
         $isDosen = $user->role === 'dosen' && $komentar->postingan->mataKuliah->id_dosen === $user->id_user;
@@ -224,7 +250,11 @@ class ForumController extends Controller
             return back()->with('error', 'Anda tidak memiliki hak akses untuk mengunci tugas!');
         }
 
-        $post = ForumPostingan::findOrFail($idPost);
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($idPost);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+
         $post->is_closed = ! $post->is_closed;
         $post->save();
 
@@ -255,7 +285,11 @@ class ForumController extends Controller
             'catatan_mahasiswa' => 'nullable|string',
         ]);
 
-        $post = ForumPostingan::findOrFail($request->id_post);
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
 
         if ($post->is_closed) {
             return back()->with('error', 'Maaf, wadah pengumpulan tugas ini telah dikunci oleh Asisten Dosen!');
@@ -295,7 +329,11 @@ class ForumController extends Controller
             return back()->with('error', 'Hanya mahasiswa yang dapat mengedit tugas!');
         }
 
-        $submission = PengumpulanTugas::with('postingan')->findOrFail($idPengumpulan);
+        $submission = PengumpulanTugas::with('postingan.mataKuliah')->findOrFail($idPengumpulan);
+
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
 
         if ($submission->id_mahasiswa !== $user->id_user) {
             return back()->with('error', 'Anda tidak memiliki hak akses untuk mengedit tugas ini!');
@@ -348,7 +386,11 @@ class ForumController extends Controller
             return back()->with('error', 'Hanya mahasiswa yang dapat menghapus tugas!');
         }
 
-        $submission = PengumpulanTugas::with('postingan')->findOrFail($idPengumpulan);
+        $submission = PengumpulanTugas::with('postingan.mataKuliah')->findOrFail($idPengumpulan);
+
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
 
         if ($submission->id_mahasiswa !== $user->id_user) {
             return back()->with('error', 'Anda tidak memiliki hak akses untuk menghapus tugas ini!');
@@ -377,6 +419,10 @@ class ForumController extends Controller
         }
 
         $post = ForumPostingan::with(['mataKuliah'])->findOrFail($idPost);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+
         $submissions = PengumpulanTugas::where('id_post', $idPost)
             ->with('mahasiswa')
             ->orderBy('submitted_at', 'desc')
@@ -399,7 +445,11 @@ class ForumController extends Controller
             'catatan_asprak' => 'nullable|string',
         ]);
 
-        $submission = PengumpulanTugas::findOrFail($request->id_pengumpulan);
+        $submission = PengumpulanTugas::with('postingan.mataKuliah')->findOrFail($request->id_pengumpulan);
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
+
         $submission->update([
             'nilai' => (float) $request->nilai,
             'catatan_asprak' => trim($request->catatan_asprak ?? ''),

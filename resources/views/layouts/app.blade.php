@@ -93,11 +93,24 @@
                 </a>
 
                 <nav class="hidden md:flex items-center space-x-2 pl-4 border-l border-slate-200 text-sm font-semibold">
-                    <a href="{{ route($currentUser->getDashboardRoute()) }}" 
-                       class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-[#ffcc00]/15 transition flex items-center space-x-2">
-                        <i class="fa-solid fa-table-columns text-slate-400"></i>
-                        <span>Dashboard</span>
-                    </a>
+                    @if ($currentUser->isSuperAdmin())
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="px-3 py-1.5 rounded-lg transition flex items-center space-x-2 {{ request()->routeIs('admin.dashboard') ? 'bg-[#ffcc00]/20 text-slate-900' : 'text-slate-700 hover:text-slate-900 hover:bg-[#ffcc00]/15' }}">
+                            <i class="fa-solid fa-users-gear text-slate-500"></i>
+                            <span>Kelola Pengguna</span>
+                        </a>
+                        <a href="{{ route('admin.matkul') }}"
+                           class="px-3 py-1.5 rounded-lg transition flex items-center space-x-2 {{ request()->routeIs('admin.matkul') ? 'bg-[#ffcc00]/20 text-slate-900' : 'text-slate-700 hover:text-slate-900 hover:bg-[#ffcc00]/15' }}">
+                            <i class="fa-solid fa-book-open text-slate-500"></i>
+                            <span>Monitoring Mata Kuliah</span>
+                        </a>
+                    @else
+                        <a href="{{ route($currentUser->getDashboardRoute()) }}" 
+                           class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-[#ffcc00]/15 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-table-columns text-slate-400"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    @endif
                 </nav>
             </div>
 
@@ -132,7 +145,12 @@
                     </div>
 
                     <!-- Role Badge -->
-                    @if ($currentUser->getActiveRole() === 'dosen')
+                     @if ($currentUser->getActiveRole() === 'super_admin')
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-[#ffcc00] border border-slate-900 flex items-center space-x-1">
+                            <i class="fa-solid fa-user-shield text-[9px]"></i>
+                            <span>Super Admin</span>
+                        </span>
+                    @elseif ($currentUser->getActiveRole() === 'dosen')
                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#ffcc00]/20 text-slate-900 border border-[#ffcc00]/40 flex items-center space-x-1">
                             <i class="fa-solid fa-user-tie text-[9px] text-amber-700"></i>
                             <span>Dosen</span>

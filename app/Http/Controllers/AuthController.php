@@ -43,13 +43,19 @@ class AuthController extends Controller
         $user = User::where('username', $username)->orWhere('username', $alias)->first();
 
         if (! $user) {
-            return back()->withInput()->with('error', 'NPM / NIDN atau Kata Sandi yang dimasukkan salah!');
+            return back()->withInput()->with('error', 'NPM / NIDN / Username atau Kata Sandi yang dimasukkan salah!');
         }
 
-        // Verify password (hash or legacy plain match if testing)
+        // Verifikasi password (hanya cocok dengan hash di database)
         $passwordMatches = Hash::check($password, $user->password);
         if (! $passwordMatches) {
-            return back()->withInput()->with('error', 'NPM / NIDN atau Kata Sandi yang dimasukkan salah!');
+            return back()->withInput()->with('error', 'NPM / NIDN / Username atau Kata Sandi yang dimasukkan salah!');
+        }
+
+        // Tolak akun yang dinonaktifkan oleh Super Admin.
+        // Dicek SETELAH password benar, supaya status akun tidak bocor ke orang yang menebak password.
+        if (! $user->isAktif()) {
+            return back()->withInput()->with('error', 'Akun Anda sedang dinonaktifkan. Silakan hubungi Super Admin.');
         }
 
         Auth::login($user);

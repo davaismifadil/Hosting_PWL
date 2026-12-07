@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AsprakController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DosenController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\MahasiswaController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Utama: Redirect cerdas
@@ -26,11 +28,34 @@ Route::controller(AuthController::class)->group(function () {
 });
 
 // Area Terproteksi Autentikasi
-Route::middleware('auth')->group(function () {
+Route::group(['middleware' => [
+    'auth',
+    // Penjaga akun nonaktif: jika Super Admin menonaktifkan akun yang sedang login,
+    // pengguna itu langsung dikeluarkan pada permintaan berikutnya.
+    function (Request $request, Closure $next) {
+        if (! $request->user()->isAktif()) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('error', 'Akun Anda sedang dinonaktifkan. Silakan hubungi Super Admin.');
+        }
+
+        return $next($request);
+    },
+]], function () {
 
     // Fitur Role Switcher (Mahasiswa <-> Asisten Dosen)
     Route::post('/switch-role', [AuthController::class, 'switchRole'])->name('role.switch');
     Route::get('/switch-role/{role}', [AuthController::class, 'switchRoleDirect'])->name('role.switch.direct');
+
+    // 0. Role: Super Admin (kelola pengguna & mata kuliah)
+    Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->controller(AdminController::class)->group(function () {
+        Route::get('/', 'index')->name('dashboard');
+        Route::post('/users/{id}/toggle', 'toggleAktif')->name('users.toggle');
+        Route::get('/matkul', 'matkul')->name('matkul');
+        Route::delete('/matkul/{id}', 'deleteMatkul')->name('matkul.delete');
+    });
 
     // 1. Role: Dosen
     Route::middleware('role:dosen')->prefix('dosen')->name('dosen.')->controller(DosenController::class)->group(function () {

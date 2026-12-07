@@ -19,6 +19,9 @@ class AsprakController extends Controller
         $this->nilaiService = $nilaiService;
     }
 
+    /**
+     * Tampilan utama dashboard asisten dosen: kelas binaan & permohonan pending.
+     */
     public function index()
     {
         $user = Auth::user();
@@ -40,6 +43,9 @@ class AsprakController extends Controller
         return view('asprak.dashboard', compact('user', 'matkulList', 'pendingRequests'));
     }
 
+    /**
+     * Mengajukan diri untuk menjadi asisten dosen di suatu kelas praktikum.
+     */
     public function gabungPraktikum(Request $request)
     {
         $request->validate([
@@ -52,6 +58,10 @@ class AsprakController extends Controller
         $matkul = MataKuliah::where('kode_gabung', $code)->orWhere('kode_matkul', $code)->first();
         if (! $matkul) {
             return back()->with('error', 'Mata kuliah praktikum dengan kode tersebut tidak ditemukan.');
+        }
+
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
         }
 
         $existing = AsistenMatkul::where('id_matkul', $matkul->id_matkul)
@@ -80,10 +90,14 @@ class AsprakController extends Controller
         return back()->with('success', "Permohonan menjadi asisten kelas '{$matkul->nama_matkul}' berhasil dikirimkan ke Dosen Pengampu.");
     }
 
+    /**
+     * Lembar kerja penilaian praktikum: kelola bobot, rekap nilai mahasiswa, dan supervisi.
+     */
     public function penilaian(int $idMatkul)
     {
         $user = Auth::user();
 
+        // Validasi hak akses asdos pada kelas ini
         $isAsdos = AsistenMatkul::where('id_matkul', $idMatkul)
             ->where('id_asisten', $user->id_user)
             ->where('status', 'approved')
@@ -94,6 +108,10 @@ class AsprakController extends Controller
         }
 
         $matkul = MataKuliah::with('dosen')->findOrFail($idMatkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
+
         $bobot = $this->nilaiService->getBobotMatkul($idMatkul);
         $pesertaList = $this->nilaiService->getRekapNilai($idMatkul);
 
@@ -105,6 +123,9 @@ class AsprakController extends Controller
         return view('asprak.penilaian', compact('matkul', 'bobot', 'pesertaList', 'supervisiList'));
     }
 
+    /**
+     * Memperbarui konfigurasi bobot persentase penilaian praktikum.
+     */
     public function updateBobot(Request $request)
     {
         $request->validate([
@@ -115,6 +136,11 @@ class AsprakController extends Controller
             'persentase_uts' => 'required|numeric|min:0|max:100',
             'persentase_uas' => 'required|numeric|min:0|max:100',
         ]);
+
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
 
         $absen = (float) $request->persentase_absensi;
         $tugas = (float) $request->persentase_tugas;
@@ -146,6 +172,9 @@ class AsprakController extends Controller
         return back()->with('success', 'Persentase bobot nilai berhasil diperbarui.');
     }
 
+    /**
+     * Menyimpan nilai komponen mahasiswa dan mengalkulasi nilai akhir otomatis.
+     */
     public function simpanNilai(Request $request)
     {
         $request->validate([
@@ -158,6 +187,11 @@ class AsprakController extends Controller
             'nilai_uts' => 'required|numeric|min:0|max:100',
             'nilai_uas' => 'required|numeric|min:0|max:100',
         ]);
+
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
 
         if ((int) $request->jumlah_hadir > (int) $request->jumlah_pertemuan) {
             return back()->with('error', 'Jumlah hadir tidak boleh melebihi total pertemuan.');
@@ -177,6 +211,10 @@ class AsprakController extends Controller
             return back()->with('error', 'Gagal menyimpan nilai: '.$e->getMessage());
         }
     }
+
+    /**
+     * Asdos memberikan respon atas catatan supervisi yang diberikan dosen.
+     */
     public function tanggapiSupervisi(Request $request)
     {
         $request->validate([
@@ -185,6 +223,11 @@ class AsprakController extends Controller
             'tanggapan' => 'required|string',
             'status' => 'nullable|in:terkirim,dibaca,selesai',
         ]);
+
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
 
         $supervisi = SupervisiDosen::findOrFail($request->id_supervisi);
         $status = $request->input('status', 'selesai');

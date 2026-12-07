@@ -52,6 +52,10 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Mata kuliah dengan Kode Gabung tersebut tidak ditemukan.');
         }
 
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'mahasiswa.dashboard')) {
+            return $blocked;
+        }
+
         $existing = PesertaPraktikum::where('id_matkul', $matkul->id_matkul)
             ->where('id_mahasiswa', $user->id_user)
             ->first();
@@ -84,6 +88,10 @@ class MahasiswaController extends Controller
 
         if (! $isEnrolled) {
             return redirect()->route('mahasiswa.dashboard')->with('error', 'Anda belum terdaftar di mata kuliah ini.');
+        }
+
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'mahasiswa.dashboard')) {
+            return $blocked;
         }
 
         $bobot = $this->nilaiService->getBobotMatkul($idMatkul);

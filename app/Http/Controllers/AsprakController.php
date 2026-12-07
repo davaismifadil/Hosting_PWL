@@ -60,6 +60,10 @@ class AsprakController extends Controller
             return back()->with('error', 'Mata kuliah praktikum dengan kode tersebut tidak ditemukan.');
         }
 
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
+
         $existing = AsistenMatkul::where('id_matkul', $matkul->id_matkul)
             ->where('id_asisten', $user->id_user)
             ->first();
@@ -104,6 +108,10 @@ class AsprakController extends Controller
         }
 
         $matkul = MataKuliah::with('dosen')->findOrFail($idMatkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
+
         $bobot = $this->nilaiService->getBobotMatkul($idMatkul);
         $pesertaList = $this->nilaiService->getRekapNilai($idMatkul);
 
@@ -128,6 +136,11 @@ class AsprakController extends Controller
             'persentase_uts' => 'required|numeric|min:0|max:100',
             'persentase_uas' => 'required|numeric|min:0|max:100',
         ]);
+
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
 
         $absen = (float) $request->persentase_absensi;
         $tugas = (float) $request->persentase_tugas;
@@ -175,6 +188,11 @@ class AsprakController extends Controller
             'nilai_uas' => 'required|numeric|min:0|max:100',
         ]);
 
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
+
         if ((int) $request->jumlah_hadir > (int) $request->jumlah_pertemuan) {
             return back()->with('error', 'Jumlah hadir tidak boleh melebihi total pertemuan.');
         }
@@ -205,6 +223,11 @@ class AsprakController extends Controller
             'tanggapan' => 'required|string',
             'status' => 'nullable|in:terkirim,dibaca,selesai',
         ]);
+
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'asprak.dashboard')) {
+            return $blocked;
+        }
 
         $supervisi = SupervisiDosen::findOrFail($request->id_supervisi);
         $status = $request->input('status', 'selesai');

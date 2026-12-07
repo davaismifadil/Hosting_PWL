@@ -102,37 +102,52 @@
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach ($matkulList as $matkul)
-                <div onclick="window.location='{{ route('forum.index', $matkul->id_matkul) }}'" 
-                     class="bg-white rounded-2xl border border-slate-200 hover:border-[#ffcc00] hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-200 p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                @php $isExpired = $matkul->isKadaluarsa(); @endphp
+                <div @if (! $isExpired) onclick="window.location='{{ route('forum.index', $matkul->id_matkul) }}'" @endif
+                     class="bg-white rounded-2xl border {{ $isExpired ? 'border-rose-200 bg-slate-50/70 opacity-85' : 'border-slate-200 hover:border-[#ffcc00] hover:shadow-lg hover:shadow-amber-500/10 cursor-pointer' }} transition-all duration-200 p-5 flex flex-col justify-between group relative overflow-hidden">
                     
-                    <!-- Aksen Garis Kuning Atas Card -->
-                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#ffcc00] via-[#e6b800] to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+                    <!-- Aksen Garis Atas Card -->
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r {{ $isExpired ? 'from-rose-500 via-rose-400 to-transparent' : 'from-[#ffcc00] via-[#e6b800] to-transparent opacity-80 group-hover:opacity-100' }} transition-opacity"></div>
 
                     <div>
                         <!-- Header Card: Kode Praktikum sebagai Badge & SKS -->
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <div class="flex items-center space-x-2">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#ffcc00]/25 text-slate-950 border border-[#ffcc00]/60 tracking-wider shadow-2xs">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold {{ $isExpired ? 'bg-slate-200 text-slate-600 border border-slate-300' : 'bg-[#ffcc00]/25 text-slate-950 border border-[#ffcc00]/60 shadow-2xs' }} tracking-wider">
                                     {{ $matkul->kode_matkul }}
                                 </span>
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200/80">
                                     {{ $matkul->sks }} SKS
                                 </span>
                             </div>
-                            <span class="text-[11px] font-semibold text-slate-400 group-hover:text-amber-800 flex items-center space-x-1 transition">
-                                <span>Forum</span>
-                                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
-                            </span>
+                            @if ($isExpired)
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                                    Nonaktif (&gt; 7 Bulan)
+                                </span>
+                            @else
+                                <span class="text-[11px] font-semibold text-slate-400 group-hover:text-amber-800 flex items-center space-x-1 transition">
+                                    <span>Forum</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                                </span>
+                            @endif
                         </div>
 
                         <!-- Nama Mata Praktikum Lebih Dominan -->
-                        <h3 class="text-lg font-extrabold text-slate-900 leading-snug group-hover:text-amber-800 transition tracking-tight">
+                        <h3 class="text-lg font-extrabold {{ $isExpired ? 'text-slate-600' : 'text-slate-900 group-hover:text-amber-800' }} leading-snug transition tracking-tight">
                             {{ $matkul->nama_matkul }}
                         </h3>
 
                         @if (!empty($matkul->deskripsi))
                             <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{{ $matkul->deskripsi }}</p>
                         @endif
+
+                        <!-- Info Masa Aktif 7 Bulan -->
+                        <p class="text-[11px] mt-2 font-medium {{ $isExpired ? 'text-rose-600' : 'text-emerald-700' }} flex items-center space-x-1.5">
+                            <i class="fa-regular {{ $isExpired ? 'fa-calendar-xmark' : 'fa-calendar-check' }}"></i>
+                            <span>
+                                {{ $isExpired ? 'Berakhir pada' : 'Aktif s/d' }} {{ $matkul->getExpiresAt()->format('d M Y') }}
+                            </span>
+                        </p>
 
                         <!-- Informasi Terstruktur: Dosen & Jumlah Mahasiswa -->
                         <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
@@ -153,20 +168,33 @@
                                     <i class="fa-solid fa-users text-amber-600 text-xs"></i>
                                     <span class="font-medium text-slate-700"><strong class="font-bold text-slate-900">{{ $matkul->total_praktikan }}</strong> Mahasiswa Praktikan</span>
                                 </span>
-                                <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                    Terdaftar
-                                </span>
+                                @if ($isExpired)
+                                    <span class="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                                        Nonaktif
+                                    </span>
+                                @else
+                                    <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                        Terdaftar
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </div>
 
                     <!-- Tombol Lihat Nilai Praktikum -->
                     <div class="mt-4 pt-3.5 border-t border-slate-100" onclick="event.stopPropagation()">
-                        <a href="{{ route('mahasiswa.nilai', $matkul->id_matkul) }}" 
-                           class="w-full py-2.5 px-4 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-xs font-bold text-center transition flex items-center justify-center space-x-2 border border-[#e6b800]/50 shadow-2xs hover:shadow-xs">
-                            <i class="fa-solid fa-chart-simple text-[12px]"></i>
-                            <span>Lihat Nilai Praktikum</span>
-                        </a>
+                        @if ($isExpired)
+                            <span class="w-full py-2.5 px-4 bg-slate-100 text-slate-400 rounded-xl text-xs font-bold text-center flex items-center justify-center space-x-2 border border-slate-200 cursor-not-allowed">
+                                <i class="fa-solid fa-lock text-[12px]"></i>
+                                <span>Kelas Nonaktif (&gt; 7 Bulan)</span>
+                            </span>
+                        @else
+                            <a href="{{ route('mahasiswa.nilai', $matkul->id_matkul) }}" 
+                               class="w-full py-2.5 px-4 bg-[#ffcc00] hover:bg-[#e6b800] text-slate-950 rounded-xl text-xs font-bold text-center transition flex items-center justify-center space-x-2 border border-[#e6b800]/50 shadow-2xs hover:shadow-xs">
+                                <i class="fa-solid fa-chart-simple text-[12px]"></i>
+                                <span>Lihat Nilai Praktikum</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endforeach

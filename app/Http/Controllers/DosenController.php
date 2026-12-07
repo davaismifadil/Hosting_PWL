@@ -37,7 +37,9 @@ class DosenController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $pendingAsprakRequests = AsistenMatkul::whereHas('mataKuliah', fn ($q) => $q->where('id_dosen', $user->id_user))
+        $pendingAsprakRequests = AsistenMatkul::whereHas('mataKuliah', function ($q) use ($user) {
+            $q->where('id_dosen', $user->id_user)->aktif();
+        })
             ->where('status', 'pending')
             ->with(['mataKuliah', 'asisten'])
             ->orderBy('requested_at', 'desc')
@@ -85,11 +87,16 @@ class DosenController extends Controller
     public function accAsprak(int $idAsistenMatkul)
     {
         $user = Auth::user();
-        $req = AsistenMatkul::where('id_asisten_matkul', $idAsistenMatkul)
+        $req = AsistenMatkul::with('mataKuliah')
+            ->where('id_asisten_matkul', $idAsistenMatkul)
             ->whereHas('mataKuliah', fn ($q) => $q->where('id_dosen', $user->id_user))
             ->first();
 
         if ($req) {
+            if ($blocked = $this->rejectIfMatkulExpired($req->mataKuliah, 'dosen.dashboard')) {
+                return $blocked;
+            }
+
             $req->update(['status' => 'approved']);
 
             return redirect()->route('dosen.dashboard')->with('success', 'Asisten Dosen berhasil disetujui untuk kelas praktikum.');
@@ -104,11 +111,16 @@ class DosenController extends Controller
     public function rejectAsprak(int $idAsistenMatkul)
     {
         $user = Auth::user();
-        $req = AsistenMatkul::where('id_asisten_matkul', $idAsistenMatkul)
+        $req = AsistenMatkul::with('mataKuliah')
+            ->where('id_asisten_matkul', $idAsistenMatkul)
             ->whereHas('mataKuliah', fn ($q) => $q->where('id_dosen', $user->id_user))
             ->first();
 
         if ($req) {
+            if ($blocked = $this->rejectIfMatkulExpired($req->mataKuliah, 'dosen.dashboard')) {
+                return $blocked;
+            }
+
             $req->update(['status' => 'rejected']);
 
             return redirect()->route('dosen.dashboard')->with('success', 'Permintaan asisten dosen telah ditolak.');
@@ -127,6 +139,10 @@ class DosenController extends Controller
             ->where('id_dosen', $user->id_user)
             ->with(['dosen'])
             ->firstOrFail();
+
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'dosen.dashboard')) {
+            return $blocked;
+        }
 
         $bobot = $this->nilaiService->getBobotMatkul($idMatkul);
 
@@ -192,6 +208,13 @@ class DosenController extends Controller
         ]);
 
         $user = Auth::user();
+        $matkul = MataKuliah::where('id_matkul', $request->id_matkul)
+            ->where('id_dosen', $user->id_user)
+            ->firstOrFail();
+
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'dosen.dashboard')) {
+            return $blocked;
+        }
 
         SupervisiDosen::create([
             'id_matkul' => $request->id_matkul,
@@ -212,6 +235,14 @@ class DosenController extends Controller
     public function deleteSupervisi(int $idSupervisi, int $idMatkul)
     {
         $user = Auth::user();
+        $matkul = MataKuliah::where('id_matkul', $idMatkul)
+            ->where('id_dosen', $user->id_user)
+            ->firstOrFail();
+
+        if ($blocked = $this->rejectIfMatkulExpired($matkul, 'dosen.dashboard')) {
+            return $blocked;
+        }
+
         SupervisiDosen::where('id_supervisi', $idSupervisi)
             ->where('id_dosen', $user->id_user)
             ->delete();

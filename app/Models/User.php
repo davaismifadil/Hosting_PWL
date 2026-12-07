@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -23,6 +24,7 @@ class User extends Authenticatable
         'nama_lengkap',
         'prodi',
         'role',
+        'is_active',
         'created_at',
     ];
 
@@ -35,6 +37,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'is_active' => 'boolean',
             'created_at' => 'datetime',
         ];
     }
@@ -45,6 +48,10 @@ class User extends Authenticatable
     public function getBaseRole(): string
     {
         $raw = $this->attributes['role'] ?? 'mahasiswa';
+        if ($raw === 'super_admin') {
+            return 'super_admin';
+        }
+
         if ($raw === 'dosen') {
             return 'dosen';
         }
@@ -65,8 +72,9 @@ class User extends Authenticatable
      */
     public function getActiveRole(): string
     {
-        if ($this->getBaseRole() === 'dosen') {
-            return 'dosen';
+        // Super admin dan dosen tidak bisa berganti peran.
+        if (in_array($this->getBaseRole(), ['super_admin', 'dosen'], true)) {
+            return $this->getBaseRole();
         }
 
         if (Auth::check() && Auth::id() === $this->id_user && session()->has('active_role')) {
@@ -87,9 +95,13 @@ class User extends Authenticatable
     {
         if (Auth::check() && Auth::id() === $this->id_user && session()->has('active_role')) {
             $activeRole = session('active_role');
-            if ($value !== 'dosen' && in_array($activeRole, ['mahasiswa', 'asisten_dosen'], true)) {
+            if (! in_array($value, ['dosen', 'super_admin'], true) && in_array($activeRole, ['mahasiswa', 'asisten_dosen'], true)) {
                 return $activeRole;
             }
+        }
+
+        if ($value === 'super_admin') {
+            return 'super_admin';
         }
 
         if ($value === 'dosen') {
@@ -116,32 +128,82 @@ class User extends Authenticatable
     }
 
     /**
-     * Mengambil daftar peran dalam bentuk array PHP.
+     * Mengecek apakah user memiliki catatan asisten di tabel asisten_matkul
+     * tanpa memicu N+1 query jika withCount('kelasAsdos') sudah dimuat.
+     */
+    public function hasAsdosRecord(): bool
+    {
+        if (array_key_exists('kelas_asdos_count', $this->attributes)) {
+            return (int) $this->attributes['kelas_asdos_count'] > 0;
+        }
+
+        if ($this->relationLoaded('kelasAsdos')) {
+            return $this->kelasAsdos->isNotEmpty();
+        }
+
+        return $this->kelasAsdos()->exists();
+    }
+
+    /**
+     * Mengecek apakah akun ini termasuk Dosen atau Asprak (sinkron dengan users & asisten_matkul).
+     */
+    public function isDosenAtauAsprak(): bool
+    {
+        $raw = $this->getRawRole();
+        if ($raw === 'super_admin') {
+            return false;
+        }
+
+        return $raw === 'dosen'
+            || str_contains($raw, 'asisten_dosen')
+            || $this->hasAsdosRecord();
+    }
+
+    /**
+     * Scope query untuk mengambil akun Dosen & Asprak langsung dari database.
+     */
+    public function scopeHanyaDosenDanAsprak(Builder $query): Builder
+    {
+        return $query->where('role', '!=', 'super_admin')
+            ->where(function (Builder $q) {
+                $q->where('role', 'dosen')
+                    ->orWhere('role', 'like', '%asisten_dosen%')
+                    ->orWhereHas('kelasAsdos');
+            });
+    }
+
+    /**
+     * Mengambil daftar peran dalam bentuk array PHP (sinkron dengan kolom role DB & asisten_matkul).
      */
     public function getRolesList(): array
     {
         $raw = $this->getRawRole();
+        if ($raw === 'super_admin') {
+            return ['super_admin'];
+        }
+
         if ($raw === 'dosen') {
             return ['dosen'];
         }
 
-        if (str_contains($raw, 'mahasiswa') && str_contains($raw, 'asisten_dosen')) {
-            return ['mahasiswa', 'asisten_dosen'];
+        $roles = [];
+        if (str_contains($raw, 'mahasiswa')) {
+            $roles[] = 'mahasiswa';
         }
 
-        if (str_contains($raw, 'asisten_dosen')) {
-            return ['asisten_dosen'];
+        if (str_contains($raw, 'asisten_dosen') || $this->hasAsdosRecord()) {
+            $roles[] = 'asisten_dosen';
         }
 
-        return ['mahasiswa'];
+        return $roles !== [] ? $roles : ['mahasiswa'];
     }
 
     /**
-     * Memeriksa apakah user dapat menggunakan fitur switch role (semua non-dosen).
+     * Memeriksa apakah user dapat menggunakan fitur switch role (hanya mahasiswa dan asisten dosen).
      */
     public function canSwitchRole(): bool
     {
-        return $this->getBaseRole() !== 'dosen';
+        return ! in_array($this->getBaseRole(), ['super_admin', 'dosen'], true);
     }
 
     /**
@@ -166,6 +228,16 @@ class User extends Authenticatable
         return $hasAsdosRecord && $hasMhsRecord;
     }
 
+    public function isAktif(): bool
+    {
+        return $this->is_active !== false;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->getBaseRole() === 'super_admin';
+    }
+
     public function isDosen(): bool
     {
         return $this->getActiveRole() === 'dosen';
@@ -184,6 +256,7 @@ class User extends Authenticatable
     public function getDashboardRoute(): string
     {
         return match ($this->getActiveRole()) {
+            'super_admin' => 'admin.dashboard',
             'dosen' => 'dosen.dashboard',
             'asisten_dosen' => 'asprak.dashboard',
             'mahasiswa' => 'mahasiswa.dashboard',

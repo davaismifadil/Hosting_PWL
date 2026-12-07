@@ -1,433 +1,546 @@
 <?php
 
-  namespace App\Http\Controllers;
+namespace App\Http\Controllers;
 
-  use App\Models\ForumKomentar;
-  use App\Models\ForumPostingan;
-  use App\Models\LogAktivitasAsdos;
-  use App\Models\MataKuliah;
-  use App\Models\PengumpulanTugas;
-  use Illuminate\Http\Request;
-  use Illuminate\Support\Facades\Auth;
-  use Illuminate\Support\Facades\Storage;
+use App\Models\ForumKomentar;
+use App\Models\ForumPostingan;
+use App\Models\LogAktivitasAsdos;
+use App\Models\MataKuliah;
+use App\Models\PengumpulanTugas;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
-  class ForumController extends Controller
-  {
-      public function index($idMatkul)
-      {
-          $user = Auth::user();
-          $matkul = MataKuliah::with('dosen')->findOrFail($idMatkul);
+class ForumController extends Controller
+{
+    public function index($idMatkul)
+    {
+        $user = Auth::user();
 
-          $posts = ForumPostingan::where('id_matkul', $idMatkul)
-              ->with(['author', 'komentar.user'])
-              ->orderBy('created_at', 'desc')
-              ->get();
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        $matkul = MataKuliah::with('dosen')->findOrFail($idMatkul);
 
-          // Jika mahasiswa, sertakan info pengumpulan tugas milik mereka
-          if ($user->role === 'mahasiswa') {
-              foreach ($posts as $p) {
-                  if ($p->tipe_post === 'tugas') {
-                      $p->my_submission = PengumpulanTugas::where('id_post', $p->id_post)
-                          ->where('id_mahasiswa', $user->id_user)
-                          ->first();
-                  }
-              }
-          }
+        if ($blocked = $this->rejectIfMatkulExpired($matkul)) {
+            return $blocked;
+        }
 
-          return view('forum.index', compact('matkul', 'posts', 'user'));
-      }
+        $posts = ForumPostingan::where('id_matkul', $idMatkul)
+            ->with(['author', 'komentar.user'])
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-      public function createPost(Request $request)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
-              return back()->with('error', 'Hanya Dosen dan Asisten Dosen yang dapat menerbitkan postingan!');
-          }
+        // Jika mahasiswa, sertakan info pengumpulan tugas milik mereka
+        if ($user->role === 'mahasiswa') {
+            foreach ($posts as $p) {
+                if ($p->tipe_post === 'tugas') {
+                    $p->my_submission = PengumpulanTugas::where('id_post', $p->id_post)
+                        ->where('id_mahasiswa', $user->id_user)
+                        ->first();
+                }
+            }
+        }
 
-          $request->validate([
-              'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
-              'tipe_post' => 'required|in:pengumuman,materi,tugas',
-              'judul' => 'required|string|max:200',
-              'isi' => 'required|string',
-              'file_lampiran' => 'nullable|file|max:20480', // max 20MB
-              'deadline' => 'nullable|date',
-          ]);
+        return view('forum.index', compact('matkul', 'posts', 'user'));
+    }
 
-          $filePath = null;
-          if ($request->hasFile('file_lampiran')) {
-              $file = $request->file('file_lampiran');
-              $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-              $fileName = time().'_'.$safeName;
+    public function createPost(Request $request)
+    {
+        $user = Auth::user();
 
-              // Simpan ke Supabase Storage (disk 'supabase', folder 'modul')
-              $filePath = $file->storeAs('modul', $fileName, 'supabase');
-          }
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
+            return back()->with('error', 'Hanya Dosen dan Asisten Dosen yang dapat menerbitkan postingan!');
+        }
 
-          $post = ForumPostingan::create([
-              'id_matkul' => $request->id_matkul,
-              'id_author' => $user->id_user,
-              'tipe_post' => $request->tipe_post,
-              'judul' => trim($request->judul),
-              'isi' => trim($request->isi),
-              'file_lampiran' => $filePath, // Menyimpan path/nama file di Supabase
-              'deadline' => $request->deadline ? date('Y-m-d H:i:s', strtotime($request->deadline)) : null,
-              'is_closed' => false,
-              'created_at' => now(),
-          ]);
+        $request->validate([
+            'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
+            'tipe_post' => 'required|in:pengumuman,materi,tugas',
+            'judul' => 'required|string|max:200',
+            'isi' => 'required|string',
+            'file_lampiran' => 'nullable|file|max:20480', // max 20MB
+            'deadline' => 'nullable|date',
+        ]);
 
-          if ($user->role === 'asisten_dosen') {
-              LogAktivitasAsdos::log(
-                  $request->id_matkul,
-                  $user->id_user,
-                  'Publikasi Konten Forum',
-                  'Menerbitkan '.ucfirst($request->tipe_post).': '.$request->judul
-              );
-          }
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul)) {
+            return $blocked;
+        }
 
-          return redirect()->route('forum.index', $request->id_matkul)->with('success', 'Postingan baru berhasil
+        $filePath = null;
+        if ($request->hasFile('file_lampiran')) {
+            $file = $request->file('file_lampiran');
+            $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+            $fileName = time().'_'.$safeName;
+
+            // Simpan ke Supabase Storage (disk 'supabase', folder 'modul')
+            $filePath = $file->storeAs('modul', $fileName, 'supabase');
+        }
+
+        $post = ForumPostingan::create([
+            'id_matkul' => $request->id_matkul,
+            'id_author' => $user->id_user,
+            'tipe_post' => $request->tipe_post,
+            'judul' => trim($request->judul),
+            'isi' => trim($request->isi),
+            'file_lampiran' => $filePath, // Menyimpan path/nama file di Supabase
+            'deadline' => $request->deadline ? date('Y-m-d H:i:s', strtotime($request->deadline)) : null,
+            'is_closed' => false,
+            'created_at' => now(),
+        ]);
+
+        if ($user->role === 'asisten_dosen') {
+            LogAktivitasAsdos::log(
+                $request->id_matkul,
+                $user->id_user,
+                'Publikasi Konten Forum',
+                'Menerbitkan '.ucfirst($request->tipe_post).': '.$request->judul
+            );
+        }
+
+        return redirect()->route('forum.index', $request->id_matkul)->with('success', 'Postingan baru berhasil
   diterbitkan di forum praktikum!');
-      }
+    }
 
-      public function updatePost(Request $request, $idPost)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
-              return back()->with('error', 'Hanya Dosen dan Asisten Dosen yang dapat mengedit postingan forum!');
-          }
+    public function updatePost(Request $request, $idPost)
+    {
+        $user = Auth::user();
 
-          $post = ForumPostingan::with('mataKuliah')->findOrFail($idPost);
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
+            return back()->with('error', 'Hanya Dosen dan Asisten Dosen yang dapat mengedit postingan forum!');
+        }
 
-          if ($user->role === 'dosen' && $post->mataKuliah->id_dosen !== $user->id_user) {
-              return back()->with('error', 'Anda tidak memiliki hak akses mengedit postingan di kelas ini!');
-          }
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($idPost);
 
-          $request->validate([
-              'judul' => 'required|string|max:200',
-              'isi' => 'required|string',
-              'file_lampiran' => 'nullable|file|max:20480',
-              'deadline' => 'nullable|date',
-          ]);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
 
-          if ($request->hasFile('file_lampiran')) {
-              // Hapus file lama di Supabase jika ada
-              if ($post->file_lampiran && Storage::disk('supabase')->exists($post->file_lampiran)) {
-                  Storage::disk('supabase')->delete($post->file_lampiran);
-              }
+        if ($user->role === 'dosen' && $post->mataKuliah->id_dosen !== $user->id_user) {
+            return back()->with('error', 'Anda tidak memiliki hak akses mengedit postingan di kelas ini!');
+        }
 
-              $file = $request->file('file_lampiran');
-              $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-              $fileName = time().'_'.$safeName;
+        $request->validate([
+            'judul' => 'required|string|max:200',
+            'isi' => 'required|string',
+            'file_lampiran' => 'nullable|file|max:20480',
+            'deadline' => 'nullable|date',
+        ]);
 
-              $filePath = $file->storeAs('modul', $fileName, 'supabase');
-              $post->file_lampiran = $filePath;
-          }
+        $matkul = MataKuliah::findOrFail($request->id_matkul);
+        if ($blocked = $this->rejectIfMatkulExpired($matkul)) {
+            return $blocked;
+        }
 
-          $post->judul = trim($request->judul);
-          $post->isi = trim($request->isi);
+        if ($request->hasFile('file_lampiran')) {
+            // Hapus file lama di Supabase jika ada
+            if ($post->file_lampiran && Storage::disk('supabase')->exists($post->file_lampiran)) {
+                Storage::disk('supabase')->delete($post->file_lampiran);
+            }
 
-          if ($post->tipe_post === 'tugas') {
-              $post->deadline = $request->deadline ? date('Y-m-d H:i:s', strtotime($request->deadline)) : null;
-          }
+            $file = $request->file('file_lampiran');
+            $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+            $fileName = time().'_'.$safeName;
 
-          $post->save();
+            $filePath = $file->storeAs('modul', $fileName, 'supabase');
+            $post->file_lampiran = $filePath;
+        }
 
-          if ($user->role === 'asisten_dosen') {
-              LogAktivitasAsdos::log(
-                  $post->id_matkul,
-                  $user->id_user,
-                  'Pembaruan Konten Forum',
-                  'Memperbarui '.ucfirst($post->tipe_post).': '.$post->judul
-              );
-          }
+        $post->judul = trim($request->judul);
+        $post->isi = trim($request->isi);
 
-          return redirect()->to(route('forum.index', $post->id_matkul).'#post-'.$post->id_post)->with('success',
-  'Postingan forum berhasil diperbarui!');
-      }
+        if ($post->tipe_post === 'tugas') {
+            $post->deadline = $request->deadline ? date('Y-m-d H:i:s', strtotime($request->deadline)) : null;
+        }
 
-      public function deletePost($idPost)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
-              return back()->with('error', 'Hanya Dosen dan Asisten Dosen yang dapat menghapus postingan forum!');
-          }
+        $post->save();
 
-          $post = ForumPostingan::with(['mataKuliah', 'pengumpulan'])->findOrFail($idPost);
+        if ($user->role === 'asisten_dosen') {
+            LogAktivitasAsdos::log(
+                $post->id_matkul,
+                $user->id_user,
+                'Pembaruan Konten Forum',
+                'Memperbarui '.ucfirst($post->tipe_post).': '.$post->judul
+            );
+        }
 
-          if ($user->role === 'dosen' && $post->mataKuliah->id_dosen !== $user->id_user) {
-              return back()->with('error', 'Anda tidak memiliki hak akses menghapus postingan di kelas ini!');
-          }
+        return redirect()->to(route('forum.index', $post->id_matkul).'#post-'.$post->id_post)->with('success',
+            'Postingan forum berhasil diperbarui!');
+    }
 
-          $idMatkul = $post->id_matkul;
-          $judulPost = $post->judul;
+    public function deletePost($idPost)
+    {
+        $user = Auth::user();
 
-          // Hapus file lampiran di Supabase Storage
-          if ($post->file_lampiran && Storage::disk('supabase')->exists($post->file_lampiran)) {
-              Storage::disk('supabase')->delete($post->file_lampiran);
-          }
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
+            return back()->with('error', 'Hanya Dosen dan Asisten Dosen yang dapat menghapus postingan forum!');
+        }
 
-          // Hapus file tugas pengumpulan di Supabase Storage
-          foreach ($post->pengumpulan as $sub) {
-              if ($sub->file_path && Storage::disk('supabase')->exists($sub->file_path)) {
-                  Storage::disk('supabase')->delete($sub->file_path);
-              }
-          }
+        $post = ForumPostingan::with(['mataKuliah', 'pengumpulan'])->findOrFail($idPost);
 
-          $post->delete();
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
 
-          if ($user->role === 'asisten_dosen') {
-              LogAktivitasAsdos::log(
-                  $idMatkul,
-                  $user->id_user,
-                  'Penghapusan Konten Forum',
-                  'Menghapus postingan: '.$judulPost
-              );
-          }
+        if ($user->role === 'dosen' && $post->mataKuliah->id_dosen !== $user->id_user) {
+            return back()->with('error', 'Anda tidak memiliki hak akses menghapus postingan di kelas ini!');
+        }
 
-          return redirect()->route('forum.index', $idMatkul)->with('success', 'Postingan forum berhasil dihapus!');
-      }
+        $idMatkul = $post->id_matkul;
+        $judulPost = $post->judul;
 
-      public function addComment(Request $request)
-      {
-          $request->validate([
-              'id_post' => 'required|exists:forum_postingan,id_post',
-              'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
-              'isi_komentar' => 'required|string',
-          ]);
+        // Hapus file lampiran di Supabase Storage
+        if ($post->file_lampiran && Storage::disk('supabase')->exists($post->file_lampiran)) {
+            Storage::disk('supabase')->delete($post->file_lampiran);
+        }
 
-          $user = Auth::user();
+        // Hapus file tugas pengumpulan di Supabase Storage
+        foreach ($post->pengumpulan as $sub) {
+            if ($sub->file_path && Storage::disk('supabase')->exists($sub->file_path)) {
+                Storage::disk('supabase')->delete($sub->file_path);
+            }
+        }
 
-          ForumKomentar::create([
-              'id_post' => $request->id_post,
-              'id_user' => $user->id_user,
-              'isi_komentar' => trim($request->isi_komentar),
-              'created_at' => now(),
-          ]);
+        $post->delete();
 
-          return redirect()->to(route('forum.index', $request->id_matkul).'#post-'.$request->id_post)->with('success',
-  'Komentar berhasil dikirimkan!');
-      }
+        if ($user->role === 'asisten_dosen') {
+            LogAktivitasAsdos::log(
+                $idMatkul,
+                $user->id_user,
+                'Penghapusan Konten Forum',
+                'Menghapus postingan: '.$judulPost
+            );
+        }
 
-      public function deleteComment($idKomentar)
-      {
-          $user = Auth::user();
-          $komentar = ForumKomentar::with('postingan.mataKuliah')->findOrFail($idKomentar);
+        return redirect()->route('forum.index', $idMatkul)->with('success', 'Postingan forum berhasil dihapus!');
+    }
 
-          $isAuthor = $komentar->id_user === $user->id_user;
-          $isDosen = $user->role === 'dosen' && $komentar->postingan->mataKuliah->id_dosen === $user->id_user;
-          $isAsdos = $user->role === 'asisten_dosen';
+    public function addComment(Request $request)
+    {
+        $request->validate([
+            'id_post' => 'required|exists:forum_postingan,id_post',
+            'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
+            'isi_komentar' => 'required|string',
+        ]);
 
-          if (! $isAuthor && ! $isDosen && ! $isAsdos) {
-              return back()->with('error', 'Anda tidak memiliki hak akses untuk menghapus komentar ini!');
-          }
+        $user = Auth::user();
 
-          $idMatkul = $komentar->postingan->id_matkul;
-          $idPost = $komentar->id_post;
-          $komentar->delete();
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
 
-          return redirect()->to(route('forum.index', $idMatkul).'#post-'.$idPost)->with('success', 'Komentar berhasil
+        ForumKomentar::create([
+            'id_post' => $request->id_post,
+            'id_user' => $user->id_user,
+            'isi_komentar' => trim($request->isi_komentar),
+            'created_at' => now(),
+        ]);
+
+        return redirect()->to(route('forum.index', $request->id_matkul).'#post-'.$request->id_post)->with('success',
+            'Komentar berhasil dikirimkan!');
+    }
+
+    public function deleteComment($idKomentar)
+    {
+        $user = Auth::user();
+
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        $komentar = ForumKomentar::with('postingan.mataKuliah')->findOrFail($idKomentar);
+
+        if ($blocked = $this->rejectIfMatkulExpired($komentar->postingan?->mataKuliah)) {
+            return $blocked;
+        }
+
+        $isAuthor = $komentar->id_user === $user->id_user;
+        $isDosen = $user->role === 'dosen' && $komentar->postingan->mataKuliah->id_dosen === $user->id_user;
+        $isAsdos = $user->role === 'asisten_dosen';
+
+        if (! $isAuthor && ! $isDosen && ! $isAsdos) {
+            return back()->with('error', 'Anda tidak memiliki hak akses untuk menghapus komentar ini!');
+        }
+
+        $idMatkul = $komentar->postingan->id_matkul;
+        $idPost = $komentar->id_post;
+        $komentar->delete();
+
+        return redirect()->to(route('forum.index', $idMatkul).'#post-'.$idPost)->with('success', 'Komentar berhasil
   dihapus!');
-      }
+    }
 
-      public function toggleLock($idPost, $idMatkul)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
-              return back()->with('error', 'Anda tidak memiliki hak akses untuk mengunci tugas!');
-          }
+    public function toggleLock($idPost, $idMatkul)
+    {
+        $user = Auth::user();
 
-          $post = ForumPostingan::findOrFail($idPost);
-          $post->is_closed = ! $post->is_closed;
-          $post->save();
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
+            return back()->with('error', 'Anda tidak memiliki hak akses untuk mengunci tugas!');
+        }
 
-          if ($user->role === 'asisten_dosen') {
-              $statusTxt = $post->is_closed ? 'Mengunci' : 'Membuka kunci';
-              LogAktivitasAsdos::log(
-                  $idMatkul,
-                  $user->id_user,
-                  'Penguncian Tugas',
-                  "{$statusTxt} pengumpulan tugas: {$post->judul}"
-              );
-          }
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($idPost);
 
-          return redirect()->route('forum.index', $idMatkul)->with('success', 'Status pengumpulan tugas berhasil
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        $post->is_closed = ! $post->is_closed;
+        $post->save();
+
+        if ($user->role === 'asisten_dosen') {
+            $statusTxt = $post->is_closed ? 'Mengunci' : 'Membuka kunci';
+            LogAktivitasAsdos::log(
+                $idMatkul,
+                $user->id_user,
+                'Penguncian Tugas',
+                "{$statusTxt} pengumpulan tugas: {$post->judul}"
+            );
+        }
+
+        return redirect()->route('forum.index', $idMatkul)->with('success', 'Status pengumpulan tugas berhasil
   diubah!');
-      }
+    }
 
-      public function submitTugas(Request $request)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'mahasiswa') {
-              return back()->with('error', 'Hanya mahasiswa yang dapat mengumpulkan tugas!');
-          }
+    public function submitTugas(Request $request)
+    {
+        $user = Auth::user();
 
-          $request->validate([
-              'id_post' => 'required|exists:forum_postingan,id_post',
-              'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
-              'file_tugas' => 'required|file|max:51200', // max 50MB
-              'catatan_mahasiswa' => 'nullable|string',
-          ]);
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'mahasiswa') {
+            return back()->with('error', 'Hanya mahasiswa yang dapat mengumpulkan tugas!');
+        }
 
-          $post = ForumPostingan::findOrFail($request->id_post);
+        $request->validate([
+            'id_post' => 'required|exists:forum_postingan,id_post',
+            'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
+            'file_tugas' => 'required|file|max:51200', // max 50MB
+            'catatan_mahasiswa' => 'nullable|string',
+        ]);
 
-          if ($post->is_closed) {
-              return back()->with('error', 'Maaf, wadah pengumpulan tugas ini telah dikunci oleh Asisten Dosen!');
-          }
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
 
-          $statusSubmit = 'tepat_waktu';
-          if ($post->deadline && now()->greaterThan($post->deadline)) {
-              $statusSubmit = 'terlambat';
-          }
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
 
-          $file = $request->file('file_tugas');
-          $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-          $uniqueName = 'TUGAS_'.$post->id_post.'_'.$user->username.'_'.time().'_'.$safeName;
+        if ($post->is_closed) {
+            return back()->with('error', 'Maaf, wadah pengumpulan tugas ini telah dikunci oleh Asisten Dosen!');
+        }
 
-          // Simpan tugas mahasiswa ke Supabase Storage (folder 'tugas')
-          $filePath = $file->storeAs('tugas', $uniqueName, 'supabase');
+        $statusSubmit = 'tepat_waktu';
+        if ($post->deadline && now()->greaterThan($post->deadline)) {
+            $statusSubmit = 'terlambat';
+        }
 
-          PengumpulanTugas::updateOrCreate(
-              ['id_post' => $post->id_post, 'id_mahasiswa' => $user->id_user],
-              [
-                  'file_path' => $filePath,
-                  'catatan_mahasiswa' => trim($request->catatan_mahasiswa ?? ''),
-                  'submitted_at' => now(),
-                  'status_submit' => $statusSubmit,
-              ]
-          );
+        $file = $request->file('file_tugas');
+        $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+        $uniqueName = 'TUGAS_'.$post->id_post.'_'.$user->username.'_'.time().'_'.$safeName;
 
-          return redirect()->route('forum.index', $request->id_matkul)->with('success', 'File tugas praktikum Anda
+        // Simpan tugas mahasiswa ke Supabase Storage (folder 'tugas')
+        $filePath = $file->storeAs('tugas', $uniqueName, 'supabase');
+
+        PengumpulanTugas::updateOrCreate(
+            ['id_post' => $post->id_post, 'id_mahasiswa' => $user->id_user],
+            [
+                'file_path' => $filePath,
+                'catatan_mahasiswa' => trim($request->catatan_mahasiswa ?? ''),
+                'submitted_at' => now(),
+                'status_submit' => $statusSubmit,
+            ]
+        );
+
+        return redirect()->route('forum.index', $request->id_matkul)->with('success', 'File tugas praktikum Anda
   berhasil dikumpulkan!');
-      }
+    }
 
-      public function updateTugas(Request $request, int $idPengumpulan)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'mahasiswa') {
-              return back()->with('error', 'Hanya mahasiswa yang dapat mengedit tugas!');
-          }
+    public function updateTugas(Request $request, int $idPengumpulan)
+    {
+        $user = Auth::user();
 
-          $submission = PengumpulanTugas::with('postingan')->findOrFail($idPengumpulan);
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'mahasiswa') {
+            return back()->with('error', 'Hanya mahasiswa yang dapat mengedit tugas!');
+        }
 
-          if ($submission->id_mahasiswa !== $user->id_user) {
-              return back()->with('error', 'Anda tidak memiliki hak akses untuk mengedit tugas ini!');
-          }
+        $submission = PengumpulanTugas::with('postingan.mataKuliah')->findOrFail($idPengumpulan);
 
-          if ($submission->postingan->is_closed) {
-              return back()->with('error', 'Wadah pengumpulan tugas ini telah dikunci!');
-          }
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
 
-          $request->validate([
-              'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
-              'file_tugas' => 'nullable|file|max:51200',
-              'catatan_mahasiswa' => 'nullable|string',
-          ]);
+        if ($submission->id_mahasiswa !== $user->id_user) {
+            return back()->with('error', 'Anda tidak memiliki hak akses untuk mengedit tugas ini!');
+        }
 
-          if ($request->hasFile('file_tugas')) {
-              // Hapus file lama di Supabase
-              if ($submission->file_path && Storage::disk('supabase')->exists($submission->file_path)) {
-                  Storage::disk('supabase')->delete($submission->file_path);
-              }
+        if ($submission->postingan->is_closed) {
+            return back()->with('error', 'Wadah pengumpulan tugas ini telah dikunci!');
+        }
 
-              $file = $request->file('file_tugas');
-              $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-              $uniqueName = 'TUGAS_'.$submission->id_post.'_'.$user->username.'_'.time().'_'.$safeName;
+        $request->validate([
+            'id_matkul' => 'required|exists:mata_kuliah,id_matkul',
+            'file_tugas' => 'nullable|file|max:51200',
+            'catatan_mahasiswa' => 'nullable|string',
+        ]);
 
-              $filePath = $file->storeAs('tugas', $uniqueName, 'supabase');
-              $submission->file_path = $filePath;
+        if ($request->hasFile('file_tugas')) {
+            // Hapus file lama di Supabase
+            if ($submission->file_path && Storage::disk('supabase')->exists($submission->file_path)) {
+                Storage::disk('supabase')->delete($submission->file_path);
+            }
 
-              $statusSubmit = 'tepat_waktu';
-              if ($submission->postingan->deadline && now()->greaterThan($submission->postingan->deadline)) {
-                  $statusSubmit = 'terlambat';
-              }
-              $submission->status_submit = $statusSubmit;
-              $submission->submitted_at = now();
-          }
+            $file = $request->file('file_tugas');
+            $safeName = preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+            $uniqueName = 'TUGAS_'.$submission->id_post.'_'.$user->username.'_'.time().'_'.$safeName;
 
-          $submission->catatan_mahasiswa = trim($request->catatan_mahasiswa ?? '');
-          $submission->save();
+            $filePath = $file->storeAs('tugas', $uniqueName, 'supabase');
+            $submission->file_path = $filePath;
 
-          return redirect()->route('forum.index', $request->id_matkul)->with('success', 'Tugas berhasil diperbarui!');
-      }
+            $statusSubmit = 'tepat_waktu';
+            if ($submission->postingan->deadline && now()->greaterThan($submission->postingan->deadline)) {
+                $statusSubmit = 'terlambat';
+            }
+            $submission->status_submit = $statusSubmit;
+            $submission->submitted_at = now();
+        }
 
-      public function deleteTugas(int $idPengumpulan)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'mahasiswa') {
-              return back()->with('error', 'Hanya mahasiswa yang dapat menghapus tugas!');
-          }
+        $submission->catatan_mahasiswa = trim($request->catatan_mahasiswa ?? '');
+        $submission->save();
 
-          $submission = PengumpulanTugas::with('postingan')->findOrFail($idPengumpulan);
+        return redirect()->route('forum.index', $request->id_matkul)->with('success', 'Tugas berhasil diperbarui!');
+    }
 
-          if ($submission->id_mahasiswa !== $user->id_user) {
-              return back()->with('error', 'Anda tidak memiliki hak akses untuk menghapus tugas ini!');
-          }
+    public function deleteTugas(int $idPengumpulan)
+    {
+        $user = Auth::user();
 
-          if ($submission->postingan->is_closed) {
-              return back()->with('error', 'Wadah pengumpulan tugas ini telah dikunci, tidak dapat menghapus tugas!');
-          }
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'mahasiswa') {
+            return back()->with('error', 'Hanya mahasiswa yang dapat menghapus tugas!');
+        }
 
-          $idMatkul = $submission->postingan->id_matkul;
+        $submission = PengumpulanTugas::with('postingan.mataKuliah')->findOrFail($idPengumpulan);
 
-          // Hapus file di Supabase Storage
-          if ($submission->file_path && Storage::disk('supabase')->exists($submission->file_path)) {
-              Storage::disk('supabase')->delete($submission->file_path);
-          }
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
 
-          $submission->delete();
+        if ($submission->id_mahasiswa !== $user->id_user) {
+            return back()->with('error', 'Anda tidak memiliki hak akses untuk menghapus tugas ini!');
+        }
 
-          return redirect()->route('forum.index', $idMatkul)->with('success', 'Tugas berhasil dihapus dari sistem!');
-      }
+        if ($submission->postingan->is_closed) {
+            return back()->with('error', 'Wadah pengumpulan tugas ini telah dikunci, tidak dapat menghapus tugas!');
+        }
 
-      public function detailTugas($idPost)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
-              return back()->with('error', 'Akses terbatas untuk Dosen dan Asisten Dosen!');
-          }
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
 
-          $post = ForumPostingan::with(['mataKuliah'])->findOrFail($idPost);
-          $submissions = PengumpulanTugas::where('id_post', $idPost)
-              ->with('mahasiswa')
-              ->orderBy('submitted_at', 'desc')
-              ->get();
+        $idMatkul = $submission->postingan->id_matkul;
 
-          return view('forum.detail_tugas', compact('post', 'submissions', 'user'));
-      }
+        // Hapus file di Supabase Storage
+        if ($submission->file_path && Storage::disk('supabase')->exists($submission->file_path)) {
+            Storage::disk('supabase')->delete($submission->file_path);
+        }
 
-      public function gradeSubmission(Request $request)
-      {
-          $user = Auth::user();
-          if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
-              return back()->with('error', 'Akses ditolak!');
-          }
+        $submission->delete();
 
-          $request->validate([
-              'id_pengumpulan' => 'required|exists:pengumpulan_tugas,id_pengumpulan',
-              'id_post' => 'required|exists:forum_postingan,id_post',
-              'nilai' => 'required|numeric|min:0|max:100',
-              'catatan_asprak' => 'nullable|string',
-          ]);
+        return redirect()->route('forum.index', $idMatkul)->with('success', 'Tugas berhasil dihapus dari sistem!');
+    }
 
-          $submission = PengumpulanTugas::findOrFail($request->id_pengumpulan);
-          $submission->update([
-              'nilai' => (float) $request->nilai,
-              'catatan_asprak' => trim($request->catatan_asprak ?? ''),
-          ]);
+    public function detailTugas($idPost)
+    {
+        $user = Auth::user();
 
-          if ($user->role === 'asisten_dosen') {
-              $post = ForumPostingan::find($request->id_post);
-              if ($post) {
-                  LogAktivitasAsdos::log(
-                      $post->id_matkul,
-                      $user->id_user,
-                      'Penilaian Tugas Forum',
-                      "Menilai tugas '{$post->judul}' (ID Pengumpulan #{$submission->id_pengumpulan}) dengan nilai
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
+            return back()->with('error', 'Akses terbatas untuk Dosen dan Asisten Dosen!');
+        }
+
+        $post = ForumPostingan::with(['mataKuliah'])->findOrFail($idPost);
+
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        $submissions = PengumpulanTugas::where('id_post', $idPost)
+            ->with('mahasiswa')
+            ->orderBy('submitted_at', 'desc')
+            ->get();
+
+        return view('forum.detail_tugas', compact('post', 'submissions', 'user'));
+    }
+
+    public function gradeSubmission(Request $request)
+    {
+        $user = Auth::user();
+
+        $post = ForumPostingan::with('mataKuliah')->findOrFail($request->id_post);
+        if ($blocked = $this->rejectIfMatkulExpired($post->mataKuliah)) {
+            return $blocked;
+        }
+        if ($user->role !== 'dosen' && $user->role !== 'asisten_dosen') {
+            return back()->with('error', 'Akses ditolak!');
+        }
+
+        $request->validate([
+            'id_pengumpulan' => 'required|exists:pengumpulan_tugas,id_pengumpulan',
+            'id_post' => 'required|exists:forum_postingan,id_post',
+            'nilai' => 'required|numeric|min:0|max:100',
+            'catatan_asprak' => 'nullable|string',
+        ]);
+
+        $submission = PengumpulanTugas::with('postingan.mataKuliah')->findOrFail($request->id_pengumpulan);
+        if ($blocked = $this->rejectIfMatkulExpired($submission->postingan?->mataKuliah)) {
+            return $blocked;
+        }
+        $submission->update([
+            'nilai' => (float) $request->nilai,
+            'catatan_asprak' => trim($request->catatan_asprak ?? ''),
+        ]);
+
+        if ($user->role === 'asisten_dosen') {
+            $post = ForumPostingan::find($request->id_post);
+            if ($post) {
+                LogAktivitasAsdos::log(
+                    $post->id_matkul,
+                    $user->id_user,
+                    'Penilaian Tugas Forum',
+                    "Menilai tugas '{$post->judul}' (ID Pengumpulan #{$submission->id_pengumpulan}) dengan nilai
   {$request->nilai}"
-                  );
-              }
-          }
+                );
+            }
+        }
 
-          return redirect()->route('forum.detail_tugas', $request->id_post)->with('success', 'Nilai tugas praktikan
+        return redirect()->route('forum.detail_tugas', $request->id_post)->with('success', 'Nilai tugas praktikan
   berhasil disimpan!');
-      }
-  }
+    }
+}
